@@ -437,6 +437,7 @@
   .ch.full span{filter:none;opacity:1}.ch.full{color:var(--olive-d)}
   .ch.on{box-shadow:0 0 0 3px var(--blue);background:#fff;color:var(--ink)}
   .rw-h b{margin-left:auto;font:400 15px var(--display);color:var(--muted)}
+  .me-go{width:100%}
   .me{width:min(640px,100%)}
   .me h3{margin:18px 0 8px}
   .me-top{display:flex;align-items:center;gap:14px}
@@ -1776,7 +1777,9 @@ function renderPath(){
   $('rewards').innerHTML=`<div class="rw"><div class="rw-h"><h2>${u+1}장 그림${n===T.length?' · '+pnm:''}</h2><b>${n}/${T.length}조각</b></div>`+
     `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>`<i class="${x?'on':''}">${x?'':stages('mx')[u*MX_PER+i].label}</i>`).join('')}</div>`+
     `<p class="sub">${n===T.length?`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`퍼즐 ${u+1}장 단계를 하나 끝낼 때마다 한 조각씩 열려요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
-    `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`;
+    `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`+
+    `<button class="btn big me-go" id="meGo">${IC('edit')}프로필 설정하기 · 기물 세트, 배지, 통계</button>`;
+  $('meGo').onclick=()=>$('who').click();
   $('rewards').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ PATH_VIEW=+b.dataset.ch===curU?null:+b.dataset.ch; renderPath(); });
 }
 // ----- 내 기록: 등급, 통계, 기물 세트, 배지, 하루 새 진도 -----
