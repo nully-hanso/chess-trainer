@@ -447,8 +447,10 @@
   .me-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
   .me-stats div{background:var(--paper2);border-radius:var(--r-s);padding:10px 12px}.me-stats b{font:400 22px var(--display);display:block}.me-stats small{color:var(--muted);font-size:13px}
   .pic{position:relative;aspect-ratio:3/2;border-radius:var(--r-s);overflow:hidden;background:var(--img) center/cover;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);box-shadow:0 0 0 2px var(--line)}
-  .pic i{background:rgba(235,221,196,.86);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);border:1.5px solid #FDF3E1;display:grid;place-items:center;font:400 15px var(--display);color:#8C6A3E;transition:opacity .6s}
-  .pic i.on{opacity:0}
+  .pic .tile{padding:0;margin:0;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;background:rgba(235,221,196,.86);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);border:1.5px solid #FDF3E1;display:grid;place-items:center;font:400 15px var(--display);color:#8C6A3E;transition:opacity .6s}
+  .pic .tile.on{opacity:0}
+  .pic .tile:not(.on):active{filter:brightness(.93)}
+  .pic .tile:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;opacity:1}
   .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .set{border:0;border-radius:var(--r-s);background:var(--paper2);padding:8px 4px 8px;display:grid;justify-items:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
   .set .k{width:52px;height:52px;background:var(--img) center/contain no-repeat}
@@ -600,6 +602,26 @@
   /* 레슨·퍼즐 여정: 패턴은 둘레 고리로 단계 진도를 보여 줘요 */
   .pn.ring::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--olive) calc(var(--p)*1%),rgba(255,255,255,.85) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 5px))}
   .jr-side .sect.rev{margin-top:10px}
+  /* 단원 버튼(왼쪽)과 고른 단원의 길(오른쪽) */
+  .ulist{display:grid;gap:8px;margin:14px 0 4px}
+  .ubtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);min-height:56px;font:inherit;color:var(--ink);cursor:pointer}
+  .ubtn:active{transform:translateY(3px);box-shadow:var(--sh-press)}
+  .ubtn .un,.uhead .un{font:700 13px/1 system-ui;color:#fff;background:var(--olive);border-radius:99px;padding:5px 9px;flex:none}
+  .ubtn b{font-family:var(--display);font-weight:400;font-size:18px;line-height:1.2}
+  .ubtn.pass .un{background:var(--amber-d)}
+  .ubtn.ex .un{background:var(--muted)}
+  .ubtn.on{box-shadow:0 0 0 3px var(--blue),0 4px 0 var(--blue-d);background:#fff}
+  .uhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
+  .uhead h3{margin:0;font-family:var(--display);font-weight:400;font-size:21px;color:var(--ink)}
+  .ulead{margin:10px 4px 0;color:#33405B}
+  .unext{width:100%;margin-top:8px}
+  @media (max-width:699px){
+    .ulist{grid-auto-flow:column;grid-auto-columns:minmax(150px,46%);overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:12px -2px 0;scrollbar-width:none}
+    .ulist::-webkit-scrollbar{display:none}
+    .ubtn{scroll-snap-align:start;flex-wrap:wrap;row-gap:6px;padding:9px 12px}
+    .ubtn b{font-size:16px;flex:1 1 60%}
+    .ubtn .prog{margin-left:0;flex-basis:100%}
+  }
   .jr>.path{margin-top:12px}
   .jr .goals{margin-top:6px}
   /* 유형별 연습 표: 줄은 패턴, 칸은 입문·1·2·3단계 */
@@ -613,12 +635,10 @@
   @media (max-width:400px){ .ptcells{grid-template-columns:repeat(4,44px);gap:4px} .ptrow{gap:6px;padding:4px 6px} }
   @media (min-width:700px){
     .jr{display:grid;grid-template-columns:minmax(280px,360px) 1fr;column-gap:22px;align-items:start}
-    .jr-side{position:sticky;top:12px}
+    .jr-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding:4px 4px 8px;margin:-4px}
     .jr>.path{margin-top:6px;--xs:1.7}
-    .jr-side .coach{flex-direction:column;align-items:center;margin-top:16px}
-    .jr-side .coach img{width:170px}
-    .jr-side .coach p{margin:0;order:-1}
-    .jr-side .coach p::before{left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--card)}
+    .jr-side .coach{margin-top:12px}
+    .jr-side .coach img{width:104px;height:auto}
   }
   .bover-card[data-bear]{position:relative;margin-top:54px;padding-top:50px}
   .bover-card[data-bear]::before{content:"";position:absolute;left:50%;top:-62px;width:100px;height:108px;transform:translateX(-50%);background:var(--bear) center bottom/contain no-repeat}
@@ -702,8 +722,9 @@
     <div id="lPick" class="jr">
       <div class="jr-side">
         <h2 class="pg-ttl">레슨</h2>
-        <p class="lead">기물 움직임부터 엔드게임까지, 길을 따라 하나씩 배워요. 어느 칸이든 눌러서 시작할 수 있어요.</p>
+        <p class="lead">단원을 고르고, 길에서 칸을 눌러 시작해요.</p>
         <div id="lSide"></div>
+        <div class="ulist" id="lUnits"></div>
       </div>
       <div id="lList" class="path"></div>
     </div>
@@ -741,9 +762,10 @@
     <div id="pList" class="jr">
       <div class="jr-side">
         <h2 class="pg-ttl">퍼즐</h2>
-        <p class="lead">여러 패턴이 섞인 문제를 쉬운 단계부터 풀어요. 한 패턴만 연습하고 싶으면 아래 유형별 표에서 골라요.</p>
-        <div class="pmini" id="pMini"></div>
+        <p class="lead">장을 고르고, 길에서 단계를 눌러요. 한 단계는 여러 패턴이 섞인 10문제예요.</p>
         <div id="pSide"></div>
+        <div class="ulist" id="pUnits"></div>
+        <div class="pmini" id="pMini"></div>
       </div>
       <div id="pPatterns" class="path"></div>
     </div>
@@ -1716,7 +1738,13 @@ function backToPath(){
 }
 const PATH_X=[0,46,70,46,0,-46,-70,-46];
 // 여정 한 단원(레슨·퍼즐이 같이 써요). arr: 칸들, base: 전체에서 몇 번째부터, cur: 지금 칸 번호, attr: 칸 버튼에 붙일 속성
-function unitHTML({u,label,name,arr,base,cur,isOpen,attr}){
+// 왼쪽 단원 버튼 하나
+function unitBtn({u,label,name,arr,on}){
+  const n=arr.filter(x=>x.done).length, pass=n===arr.length;
+  return `<button class="ubtn${pass?' pass':''}${on?' on':''}" data-u="${u}"${on?' aria-current="true"':''}><span class="un">${label}</span><b>${esc(name)}</b><span class="prog${pass?' full':''}"><i style="--p:${n/arr.length*100}%"></i>${pass?'통과':`${n}/${arr.length}`}</span></button>`;
+}
+// 오른쪽: 고른 단원의 길
+function unitHTML({label,name,arr,base,cur,attr,next}){
   const n=arr.filter(x=>x.done).length, pass=n===arr.length;
   const rows=arr.map((x,i)=>{ const gi=base+i, st=x.done?'done':gi===cur?'cur':'';
     const icon=`<span class="pi" style="--img:url(pieces/${st?x.pc.replace(/^b/,'w'):x.pc}.svg)"></span>`;
@@ -1724,11 +1752,14 @@ function unitHTML({u,label,name,arr,base,cur,isOpen,attr}){
     return `<div class="pn-row ${st}" style="--x:${PATH_X[gi%8]}px">${st==='cur'?`<span class="pn-tip">${x.tip||'시작!'}</span>`:''}`+
       `<button class="pn ${st}${ring?' ring':''}"${ring?` style="--p:${Math.round(x.prog*100)}"`:''} ${attr(x)} aria-label="${esc(x.name)}${x.done?' 끝냄':''}">${icon}</button>`+
       `<span class="pn-lbl">${esc(x.name)}<small>${x.kind}</small></span></div>`; }).join('');
-  return `<details class="unit${pass?' pass':''}" data-u="${u}"${isOpen?' open':''}><summary><span class="un">${label}</span><b>${esc(name)}</b><span class="prog${pass?' full':''}"><i style="--p:${n/arr.length*100}%"></i>${pass?'통과':`${n}/${arr.length}`}</span></summary><div class="trail"><svg aria-hidden="true"></svg>${rows}</div></details>`;
+  return `<div class="uhead"><span class="un">${label}</span><h3>${esc(name)}</h3><span class="prog${pass?' full':''}"><i style="--p:${n/arr.length*100}%"></i>${pass?'통과':`${n}/${arr.length}`}</span></div>`+
+    `<div class="trail"><svg aria-hidden="true"></svg>${rows}</div>`+(next?`<button class="btn big unext" data-u="${next[0]}">다음: ${esc(next[1])}${IC('next')}</button>`:'');
 }
-// 단원을 접고 펼친 걸 기억해요(사용자가 직접 바꿀 때만)
-function bindUnits(box,key){
-  box.querySelectorAll('details.unit').forEach(d=>{ d._s=d.open; d.addEventListener('toggle',()=>{ if(d.open===d._s) return; d._s=d.open; const o=store.get(key,{}); o[d.dataset.u]=d.open; store.set(key,o); drawTrails(); }); });
+// 단원 버튼을 누르면 오른쪽 길이 바뀌어요
+let LSEL=null, PSEL=null;
+function bindUnits(side,box,set){
+  [side,box].forEach(el=>el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ set(b.dataset.u); if(matchMedia('(max-width:699px)').matches) box.scrollIntoView({block:'start',behavior:'smooth'}); else scrollTo({top:0,behavior:'smooth'}); }));
+  const on=side.querySelector('.ubtn.on'); if(on&&on.scrollIntoView&&side.scrollWidth>side.clientWidth) on.scrollIntoView({block:'nearest',inline:'center'});
   requestAnimationFrame(drawTrails);
 }
 const coachHTML=(pose,say)=>`<div class="coach"><img src="${guide(pose)}" alt="" width="170" height="245"><p>${say}</p></div>`;
@@ -1799,12 +1830,13 @@ function renderPath(){
   const curU=mst?mst.band:CH_PIC.length-1, u=PATH_VIEW!=null?PATH_VIEW:curU, [pk,pnm]=CH_PIC[u], T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
   const chSet=v=>PIECE_SETS.find(x=>x[2].ch===v);
   $('rewards').innerHTML=`<div class="rw"><div class="rw-h"><h2>${u+1}장 그림${n===T.length?' · '+pnm:''}</h2><b>${n}/${T.length}조각</b></div>`+
-    `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>`<i class="${x?'on':''}">${x?'':stages('mx')[u*MX_PER+i].label}</i>`).join('')}</div>`+
-    `<p class="sub">${n===T.length?`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`퍼즐 ${u+1}장 단계를 하나 끝낼 때마다 한 조각씩 열려요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
+    `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i]; return `<button class="tile${x?' on':''}" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계${x?' 다시 풀기':' 풀기'}">${x?'':st.label}</button>`; }).join('')}</div>`+
+    `<p class="sub">${n===T.length?`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`조각을 누르면 그 단계 퍼즐을 풀어요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
     `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`+
     `<button class="btn big me-go" id="meGo">${IC('edit')}내 기록 · 기물 세트 · 배지 · 설정</button>`;
   $('meGo').onclick=()=>$('who').click();
   $('rewards').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ PATH_VIEW=+b.dataset.ch===curU?null:+b.dataset.ch; renderPath(); });
+  $('rewards').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.st; PSEL='mx'+Math.floor(i/MX_PER); fromPath=true; showTab('puzzle'); openStageOf('mx',i); updateBack(); });
 }
 // ----- 내 기록: 등급, 통계, 기물 세트, 배지, 하루 새 진도 -----
 function renderMe(){
@@ -2240,10 +2272,10 @@ function sectHTML(key,title,n,tot,sub,items,open){
 }
 // 접는 묶음: 펼친 상태를 기억해요
 function bindSects(box){
-  box.querySelectorAll('details[data-sect]').forEach(d=>d.addEventListener('toggle',()=>{
-    const o=store.get('sects',{}); o[d.dataset.sect]=d.open; store.set('sects',o);
+  box.querySelectorAll('details[data-sect]').forEach(d=>{ d._s=d.open; d.addEventListener('toggle',()=>{
+    if(d.open===d._s) return; d._s=d.open; const o=store.get('sects',{}); o[d.dataset.sect]=d.open; store.set('sects',o);
     if(d.open) d.scrollIntoView({block:'nearest',behavior:'smooth'});
-  }));
+  }); });
 }
 // 항목 한 줄: 그림, 이름, 진행(meta), 다음 할 것이면 설명과 "시작" 버튼 모양
 const itemHTML=({attr,pc,t,small,meta,full,next,go})=>`<button class="item${full?' full':''}${next?' next':''}" ${attr}><span class="ico" style="--img:url(pieces/${pc}.svg)"></span><span class="t"><b>${t}</b>${next&&small?`<small>${small}</small>`:''}<span class="meta">${meta}</span></span>${next?`<span class="go">${go} ›</span>`:''}</button>`;
@@ -2253,9 +2285,10 @@ function renderPuzzleList(){
   // 길: 난이도 띠가 단원, 10문제 단계가 칸
   const L=stages('mx'), flat=L.map((st,i)=>{ const n=stageProg(st,done,sv), full=n>=st.items.length;
     return {i,t:'p',name:`${st.label}단계`,pc:MX_BANDS[st.band][3],done:full,prog:n/st.items.length,kind:full?starTxt(stageStars(st)):n?`${n}/${st.items.length}`:`${st.items.length}문제`,tip:n?'이어하기':'시작!'}; });
-  const cur=flat.findIndex(x=>!x.done), open=store.get('popen',{});
-  const units=MX_BANDS.map(([nm],u)=>{ const base=u*MX_PER, arr=flat.slice(base,base+MX_PER), key='mx'+u;
-    return unitHTML({u:key,label:`${u+1}장`,name:nm,arr,base,cur,isOpen:key in open?open[key]:(cur>=base&&cur<base+MX_PER)||(cur<0&&u===0),attr:x=>`data-mx="${x.i}"`}); }).join('');
+  const cur=flat.findIndex(x=>!x.done), curKey='mx'+(cur<0?0:Math.floor(cur/MX_PER)), sel=PSEL||curKey;
+  const btns=MX_BANDS.map(([nm],u)=>unitBtn({u:'mx'+u,label:`${u+1}장`,name:nm,arr:flat.slice(u*MX_PER,(u+1)*MX_PER),on:sel==='mx'+u})).join('')+
+    `<button class="ubtn ex${sel==='pt'?' on':''}" data-u="pt"><span class="un">표</span><b>유형별 연습</b></button>`+
+    `<button class="ubtn ex${sel==='goals'?' on':''}" data-u="goals"><span class="un">모음</span><b>문제 모음</b></button>`;
   // 유형별 연습: 묶음마다 표(줄=패턴, 칸=단계)
   const table=PT_SECS.map(([sec,t])=>{ let n=0,tot=0;
     const rows=Object.keys(PT).filter(k=>PT[k][1]===sec).map(k=>{ const S=stages('pt:'+k);
@@ -2263,7 +2296,7 @@ function renderPuzzleList(){
         return `<button class="stg${full?' full':''}" data-pt="${k}" data-i="${i}" aria-label="${esc(PT[k][0])} ${stName(st)} ${c}/${st.items.length}">${full?'✓':`${c}/${st.items.length}`}<i style="width:${c/st.items.length*100}%"></i></button>`; }).join('');
       return `<div class="ptrow"><span class="pti" style="--img:url(pieces/${PT[k][4]}.svg)"></span><b>${PT[k][0]}</b><div class="ptcells">${cells}</div></div>`; }).join('');
     const head=`<div class="ptrow ptlh"><span></span><span></span><div class="ptcells"><span>입문</span><span>1단계</span><span>2단계</span><span>3단계</span></div></div>`;
-    return sectHTML('pt-'+sec,t,n,tot,'',head+rows,sects['pt-'+sec]===true); }).join('');
+    return sectHTML('pt-'+sec,t,n,tot,'',head+rows,sects['pt-'+sec]!==false); }).join('');
   // 문제 모음(1수·2수 메이트, 기물 얻기, 무한 섞어서)
   const goals=GOAL_CARDS.map(([g,t,d,pc])=>{
     if(g==='mix') return itemHTML({attr:`data-goal="${g}"`,pc,t,meta:d});
@@ -2271,19 +2304,25 @@ function renderPuzzleList(){
   }).join('');
   let gn=0,gt=0; ['m1','m2','mat'].forEach(g=>{ const [a,b]=goalProg(g); gn+=a; gt+=b; });
   const box=$('pPatterns');
-  box.innerHTML=units+`<h3 class="jr-h">유형별 연습</h3><div class="sects goals">${table}${sectHTML('pz-goals','문제 모음',gn,gt,'종류별로 쉬운 문제부터, 또는 끝없이 섞어서 풀어요.',goals,sects['pz-goals']===true)}</div>`;
+  let main;
+  if(sel==='pt') main=`<div class="uhead"><span class="un">표</span><h3>유형별 연습</h3></div><p class="sub ulead">한 패턴만 골라서 연습해요. 줄은 패턴, 칸은 입문부터 3단계까지예요.</p><div class="sects goals">${table}</div>`;
+  else if(sel==='goals') main=`<div class="uhead"><span class="un">모음</span><h3>문제 모음</h3><span class="prog${gn>=gt?' full':''}"><i style="--p:${gt?gn/gt*100:0}%"></i>${gn}/${gt}</span></div><p class="sub ulead">종류별로 쉬운 문제부터, 또는 끝없이 섞어서 풀어요.</p><div class="sects goals"><div class="items">${goals}</div></div>`;
+  else { const u=+sel.slice(2), base=u*MX_PER, arr=flat.slice(base,base+MX_PER);
+    main=unitHTML({label:`${u+1}장`,name:MX_BANDS[u][0],arr,base,cur,attr:x=>`data-mx="${x.i}"`,next:arr.every(x=>x.done)&&u+1<MX_BANDS.length?['mx'+(u+1),`${u+2}장 ${MX_BANDS[u+1][0]}`]:null}); }
+  box.innerHTML=main;
   box.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>openStageOf('mx',+b.dataset.mx));
   box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>openStageOf('pt:'+b.dataset.pt,+b.dataset.i));
   box.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>setGoal(b.dataset.goal));
-  bindUnits(box,'popen'); bindSects(box.querySelector('.goals'));
+  const gb=box.querySelector('.goals'); if(gb) bindSects(gb);
   // 옆: 복습 카드와 길잡이 곰
   const c=flat[cur];
   let side='';
   if(revOn){ const names=[...new Set(due.map(pzCatName))];
     side=`<div class="sect rev">${itemHTML({attr:'data-rev',pc:'wk',t:`오늘의 복습 ${Math.min(REV_N,due.length)}문제`,small:names.slice(0,3).join(' · ')+(names.length>3?` 외 ${names.length-3}개`:''),meta:due.length>REV_N?`복습할 문제 모두 ${due.length}개`:'잊기 전에 한 번 더',next:true,go:'복습'})}</div>`; }
-  side+=revOn?coachHTML('think','전에 푼 문제, 아직 기억나? 복습부터 해 보자!'):c?coachHTML('point',`다음은 <b>${c.name}</b>! 어떤 패턴이 나올지 맞혀 봐.`):coachHTML('cheer','모든 단계를 끝냈어! 유형별 표에서 남은 칸을 채워 봐!');
-  $('pSide').innerHTML=side;
+  side+=revOn?coachHTML('think','전에 푼 문제, 아직 기억나? 복습부터 해 보자!'):c?coachHTML('point',`다음은 <b>${c.name}</b>! 어떤 패턴이 나올지 맞혀 봐.`):coachHTML('cheer','모든 단계를 끝냈어! 유형별 연습에서 남은 칸을 채워 봐!');
+  $('pSide').innerHTML=side; $('pUnits').innerHTML=btns;
   const rb=$('pSide').querySelector('[data-rev]'); if(rb) rb.onclick=startReview;
+  bindUnits($('pUnits'),box,k=>{ PSEL=k===curKey?null:k; renderPuzzleList(); });
   const nd=revOn?'':nextDueTxt(); $('pMini').innerHTML=nd?`다음 복습 <b>${nd}</b>`:'';
 }
 function showPuzzlePlay(){ if(P.view==='play') return; P.view='play'; $('pList').style.display='none'; $('pPlay').style.display=''; scrollTo(0,0); }
@@ -2409,16 +2448,16 @@ function renderLessonList(){
   const done=store.get('lessons',{});
   const flat=LESSON_GROUPS.flatMap(([g])=>LESSONS.filter(x=>x.g===g)).map(les=>({les,t:'l',name:lesTitle(les),pc:LES_PC[les.id]||'wp',
     done:!!done[les.id],kind:done[les.id]?'완료':les.steps.length+'단계'}));
-  const cur=flat.findIndex(x=>!x.done), open=store.get('lopen',{}); let k=0;
-  $('lList').innerHTML=LESSON_GROUPS.map(([g,name],u)=>{
-    const arr=flat.filter(x=>x.les.g===g), base=k; k+=arr.length;
-    return unitHTML({u:g,label:`${u+1}단원`,name:name.replace(/^[①-⑳]\s*/,''),arr,base,cur,isOpen:g in open?open[g]:(cur>=base&&cur<k)||(cur<0&&u===0),attr:x=>`data-les="${x.les.id}"`});
-  }).join('');
+  const cur=flat.findIndex(x=>!x.done), curKey=cur<0?LESSON_GROUPS[0][0]:flat[cur].les.g, sel=LSEL||curKey, nm=n=>n.replace(/^[①-⑳]\s*/,'');
+  let k=0; const G=LESSON_GROUPS.map(([g,name],u)=>{ const arr=flat.filter(x=>x.les.g===g), base=k; k+=arr.length; return {g,name:nm(name),u,arr,base}; });
+  $('lUnits').innerHTML=G.map(x=>unitBtn({u:x.g,label:`${x.u+1}단원`,name:x.name,arr:x.arr,on:x.g===sel})).join('');
+  const S=G.find(x=>x.g===sel)||G[0], N=G[S.u+1];
+  $('lList').innerHTML=unitHTML({label:`${S.u+1}단원`,name:S.name,arr:S.arr,base:S.base,cur,attr:x=>`data-les="${x.les.id}"`,next:N&&S.arr.every(x=>x.done)?[N.g,`${N.u+1}단원 ${N.name}`]:null});
   $('lList').querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>openLesson(LESSONS.find(x=>x.id===b.dataset.les)));
-  bindUnits($('lList'),'lopen');
+  bindUnits($('lUnits'),$('lList'),g=>{ LSEL=g===curKey?null:g; renderLessonList(); });
   // 옆: 길잡이 곰
   const c=flat[cur];
-  $('lSide').innerHTML=c?coachHTML('point',`다음은 <b>${esc(c.name)}</b>! 길에서 눌러 봐.`):coachHTML('cheer','레슨을 다 끝냈어! 정말 대단해!');
+  $('lSide').innerHTML=c?coachHTML('point',`다음은 <b>${esc(c.name)}</b>! 오른쪽 길에서 눌러 봐.`):coachHTML('cheer','레슨을 다 끝냈어! 정말 대단해!');
 }
 function openLesson(les){ scrollTo(0,0); L.les=les; $('lPick').style.display='none'; $('lPlay').style.display=''; $('lTitle').textContent=lesTitle(les); $('lIntro').textContent=les.intro; loadStep(0); }
 const lstep=()=>L.les.steps[L.si];
