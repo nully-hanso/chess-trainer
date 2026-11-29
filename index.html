@@ -449,6 +449,8 @@
   .pic{position:relative;aspect-ratio:3/2;border-radius:var(--r-s);overflow:hidden;background:var(--img) center/cover;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);box-shadow:0 0 0 2px var(--line)}
   .pic .tile{padding:0;margin:0;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;background:rgba(235,221,196,.86);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);border:1.5px solid #FDF3E1;display:grid;place-items:center;font:400 15px var(--display);color:#8C6A3E;transition:opacity .6s}
   .pic .tile.on{opacity:0}
+  .pic .tile.gray{background:var(--img) var(--bp)/300% 200% no-repeat;filter:grayscale(1) contrast(.9);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:end;padding-bottom:6px}
+  .pic .tile .tst{font:400 14px/1 var(--display);color:var(--amber-d);background:#fff;border-radius:99px;padding:4px 8px;box-shadow:0 2px 0 rgba(0,0,0,.15);letter-spacing:1px}
   .pic .tile:not(.on):active{filter:brightness(.93)}
   .pic .tile:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;opacity:1}
   .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
@@ -571,9 +573,8 @@
   .peek>span{grid-area:1/1;transition:opacity .12s}
   .peek .pk-h{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
   .peek .pk-h .ic{width:20px;height:20px}
-  .peek .pk-h small{font-family:system-ui;font-weight:700;font-size:12px;opacity:.8}
   .peek .pk-t{opacity:0;white-space:normal}
-  .peek.show{background:var(--amber2);box-shadow:0 0 0 2px var(--amber),0 1px 0 var(--amber-d);transform:translateY(2px)}
+  .peek.show{background:var(--amber2);box-shadow:0 0 0 2px var(--amber),0 3px 0 var(--amber-d);cursor:default}
   .peek.show .pk-h{opacity:0}.peek.show .pk-t{opacity:1}
   /* 곰이 말해 주는 안내 말풍선 */
   .msg{background:var(--card) var(--bear,var(--g-wave,url(img/ui/bear-wave.png))) 8px 50%/auto 40px no-repeat;padding-left:54px;border:2px solid var(--line);box-shadow:0 3px 0 var(--ledge);color:var(--ink);min-height:3.6em}
@@ -1653,13 +1654,11 @@ const IC=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 // 이름처럼 사람이 입력한 글자를 화면 코드(HTML)에 넣을 때는 꼭 esc()로 감싸요
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function openModal(id){ $(id).classList.add('on'); }
-// 가려 둔 글: 꾹 누르는 동안만 보여요
-const peekHTML=t=>`<span class="peek" role="button" tabindex="0" aria-label="목표: ${esc(t)}"><span class="pk-h">${IC('eye')}목표 보기 <small>꾹 누르기</small></span><span class="pk-t">${esc(t)}</span></span>`;
-{ const on=e=>{ const p=e.target.closest&&e.target.closest('.peek'); if(!p) return; e.preventDefault(); p.classList.add('show'); };
-  const off=()=>document.querySelectorAll('.peek.show').forEach(p=>p.classList.remove('show'));
-  addEventListener('pointerdown',on); ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,off));
-  addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('peek')){ e.preventDefault(); e.target.classList.add('show'); } });
-  addEventListener('keyup',off); addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('.peek')) e.preventDefault(); }); }
+// 가려 둔 목표: 누르면 열려요
+const peekHTML=t=>`<span class="peek" role="button" tabindex="0" aria-expanded="false" aria-label="목표: ${esc(t)}"><span class="pk-h">${IC('eye')}목표 보기</span><span class="pk-t">${esc(t)}</span></span>`;
+{ const tg=p=>{ p.classList.toggle('show'); p.setAttribute('aria-expanded',p.classList.contains('show')); };
+  addEventListener('click',e=>{ const p=e.target.closest&&e.target.closest('.peek'); if(p) tg(p); });
+  addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('peek')){ e.preventDefault(); tg(e.target); } }); }
 function closeModal(id){ $(id).classList.remove('on'); }
 addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal.on').forEach(m=>{ if(m.id!=='profModal'||PROFILES.length<2||sessionStorage.getItem('chess.picked')) m.classList.remove('on'); }); });
 document.addEventListener('click',e=>{
@@ -1844,9 +1843,13 @@ function renderPath(){
   // 그림 조각: 지금 맞추는 그림 하나만 크게, 나머지 장은 그 장에서 열리는 기물 실루엣 버튼으로
   const curU=mst?mst.band:CH_PIC.length-1, u=PATH_VIEW!=null?PATH_VIEW:curU, [pk,pnm]=CH_PIC[u], T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
   const chSet=v=>PIECE_SETS.find(x=>x[2].ch===v);
-  $('rewards').innerHTML=`<div class="rw"><div class="rw-h"><h2>${u+1}장 그림${n===T.length?' · '+pnm:''}</h2><b>${n}/${T.length}조각</b></div>`+
-    `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i]; return `<button class="tile${x?' on':''}" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계${x?' 다시 풀기':' 풀기'}">${x?'':st.label}</button>`; }).join('')}</div>`+
-    `<p class="sub">${n===T.length?`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`조각을 누르면 그 단계 퍼즐을 풀어요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
+  const c3=T.filter(x=>x===3).length, gray=T.filter(x=>x&&x<3).length;
+  $('rewards').innerHTML=`<div class="rw"><div class="rw-h"><h2>${u+1}장 그림${n===T.length?' · '+pnm:''}</h2><b>${n}/${T.length}조각${n?` · 색 ${c3}/${T.length}`:''}</b></div>`+
+    `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i];
+      return x===3?`<button class="tile on" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 별 3개, 다시 풀기"></button>`
+        :x?`<button class="tile gray" data-st="${u*MX_PER+i}" style="--bp:${i%3*50}% ${Math.floor(i/3)*100}%" aria-label="퍼즐 ${st.label}단계 별 ${x}개, 별 3개에 도전"><span class="tst">${starTxt(x)}</span></button>`
+        :`<button class="tile" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 풀기">${st.label}</button>`; }).join('')}</div>`+
+    `<p class="sub">${gray?`흑백 조각은 별 3개를 받으면 색이 들어와요. 눌러서 틀렸던 문제에 다시 도전해 봐요! `:''}${n===T.length?(gray?`그림은 완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`):`조각을 누르면 그 단계 퍼즐을 풀어요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
     `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`+
     `<button class="btn big me-go" id="meGo">${IC('edit')}내 기록 · 기물 세트 · 배지 · 설정</button>`;
   $('meGo').onclick=()=>$('who').click();
@@ -2004,7 +2007,9 @@ function setGoal(g){
 function openStage(i,idx){
   P.stg=i; P.stgOf[stageKey()]=i; savePrefs(); P.scrollStage=true;
   const st=stages(P.goal)[i], done=pzDone(), sv=store.get('solved',{});
-  if(idx==null){ idx=st.items.findIndex(it=>!itemSolved(it,done,sv)); if(idx<0) idx=0; }
+  P.retry=false;
+  if(idx==null){ idx=st.items.findIndex(it=>!itemSolved(it,done,sv));
+    if(idx<0){ idx=st.items.findIndex(it=>it.lp&&done[it.lp.id]>1); if(idx<0) idx=0; else P.retry=true; } } // 별 3개 다시 도전
   loadItem(idx);
 }
 function loadItem(idx){ P.idx=idx; const it=stages(P.goal)[P.stg].items[idx]; loadZ(it.z||toZ(it.lp,false)); }
@@ -2164,7 +2169,7 @@ P.render=()=>{
     }
     $('pNext').innerHTML=(!P.done?'건너뛰기':P.idx<st.items.length-1?'다음 문제':P.stg<L.length-1?'다음 단계':'처음 단계로')+IC('next');
   }
-  { const g=P.goalTxt.replace(/\.$/,''), key=(P.done?'1':'0')+g, el=$('pTitle'); // 목표는 가려 두고, 꾹 누르는 동안만 보여요(풀고 나면 그대로 보여요)
+  { const g=P.goalTxt.replace(/\.$/,''), key=(P.done?'1':'0')+g, el=$('pTitle'); // 목표는 가려 두고, 누르면 열려요(풀고 나면 그대로 보여요)
     if(el.dataset.k!==key){ el.dataset.k=key; el.innerHTML=P.done?esc(g):peekHTML(g); } }
   $('pStoryBtn').hidden=!['m1','m2','mat','mix'].includes(P.goal); // 설명 묶음이 있는 문제 모음에서만
   $('pNext').classList.toggle('primary',!!P.done);
@@ -2179,7 +2184,7 @@ P.render=()=>{
       :P.over.kind==='start'&&P.src==='rev'
       ?`<div class="bover-card" data-bear style="--bear:url(${guide('think')})"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
       :P.over.kind==='start'
-      ?`<div class="bover-card" data-bear style="--bear:url(${guide('point')})"><h2>${esc(P.ttl)}</h2><p>${P.side==='w'?'백':'흑'} 차례예요.</p><p>${peekHTML(P.goalTxt.replace(/\.$/,''))}</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(${guide('point')})"><h2>${esc(P.ttl)}</h2><p>${P.side==='w'?'백':'흑'} 차례예요.</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
       :`<div class="bover-card" data-bear style="--bear:url(${guide(P.failed?'think':'cheer')})"><h2>${P.failed?'완료!':'정답!'}</h2><p>${P.overNote||''}</p><button class="btn primary big" data-pnext>${P.pathBack?'오늘로':P.src==='rev'&&P.rev.i>=P.rev.q.length-1?'끝':'다음 문제'}${IC('next')}</button><button class="btn" data-phide>${IC('eye')}판 보기</button></div>`;
   } else ov.hidden=true;
   updateBack();
@@ -2370,6 +2375,7 @@ $('pNext').onclick=()=>{
   if(P.src==='inf') return nextInf();
   if(P.src==='rev') return P.rev.i<P.rev.q.length-1?loadRevItem(P.rev.i+1):finishReview();
   const L=stages(P.goal), st=L[P.stg];
+  if(P.retry){ const d=pzDone(), j=st.items.findIndex((it,k)=>k>P.idx&&it.lp&&d[it.lp.id]>1); if(j>=0) return loadItem(j); P.retry=false; return openStage(P.stg<L.length-1?P.stg+1:0); }
   if(P.idx<st.items.length-1) loadItem(P.idx+1);
   else openStage(P.stg<L.length-1?P.stg+1:0);
 };
