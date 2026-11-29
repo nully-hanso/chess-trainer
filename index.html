@@ -1801,10 +1801,13 @@ const guide=pose=>{ const k=store.get('pieceset','classic'); return k==='classic
 const chDone=(S,u)=>S.slice(u*MX_PER,(u+1)*MX_PER).every(x=>x>0);
 const setOpen=([,,c],S)=>c.ch!=null?chDone(S,c.ch):!(c.st>S.reduce((a,b)=>a+b,0));
 const setNeed=([,,c])=>c.ch!=null?`${c.ch+1}장 그림 완성`:`★ ${c.st}개`;
+// 기물 세트 그림마다 [크기 %, 세로 위치 %] (그림의 실제 테두리를 재서 만든 값: 높이 목표 킹 96%·퀸 93%·비숍 90%·나이트 88%·룩 86%·폰 82%, 옆은 96%까지, 위가 잘리지 않게)
+const PIECE_FIT={"animal":{"wk":[105.0,61.7],"wq":[108.7,75.9],"wr":[110.1,78.6],"wb":[104.7,59.6],"wn":[121.1,87.3],"wp":[132.9,90.2],"bk":[105.0,78.1],"bq":[108.2,85.1],"br":[109.5,86.6],"bb":[104.7,76.9],"bn":[120.5,91.7],"bp":[132.9,93.3]},"candy":{"wk":[104.1,74.2],"wq":[109.2,86.3],"wr":[125.8,92.6],"wb":[117.0,90.7],"wn":[122.4,92.1],"wp":[141.8,93.9],"bk":[104.1,84.0],"bq":[109.2,90.9],"br":[125.1,94.4],"bb":[117.6,93.5],"bn":[122.4,94.2],"bp":[141.8,95.3]},"brick":{"wk":[104.6,85.2],"wq":[110.2,87.2],"wr":[111.8,88.4],"wb":[106.7,88.7],"wn":[116.7,93.4],"wp":[127.2,94.6],"bk":[104.6,76.3],"bq":[110.2,83.0],"br":[112.3,85.2],"bb":[107.2,83.4],"bn":[117.3,90.9],"bp":[127.2,92.8]},"train":{"wk":[104.6,85.2],"wq":[104.0,63.0],"wr":[115.3,87.2],"wb":[108.7,75.9],"wn":[123.1,88.0],"wp":[137.2,92.2],"bk":[104.6,67.4],"bq":[104.0,63.0],"br":[115.3,87.2],"bb":[108.7,80.8],"bn":[123.1,90.1],"bp":[138.1,92.3]},"space":{"wk":[104.6,76.3],"wq":[107.2,83.6],"wr":[122.3,92.0],"wb":[115.2,90.1],"wn":[114.9,90.0],"wp":[127.2,92.8],"bk":[104.6,67.4],"bq":[107.2,77.8],"br":[122.3,89.9],"bb":[115.8,87.5],"bn":[114.9,87.0],"bp":[127.2,90.9]},"chef":{"wk":[104.6,85.2],"wq":[107.7,84.4],"wr":[121.6,94.1],"wb":[104.7,85.6],"wn":[112.1,92.2],"wp":[133.7,93.4],"bk":[104.6,76.3],"bq":[107.2,83.6],"br":[121.6,91.9],"bb":[105.2,78.7],"bn":[112.1,88.6],"bp":[132.9,93.3]},"yi":{"wk":[104.1,74.2],"wq":[113.9,89.6],"wr":[106.9,82.9],"wb":[114.1,89.6],"wn":[123.8,92.3],"wp":[131.2,93.2],"bk":[104.6,85.2],"bq":[114.5,92.9],"br":[107.4,89.5],"bb":[114.1,92.8],"bn":[123.8,94.3],"bp":[132.0,94.9]}};
 function applyPieceSet(){
   const k=store.get('pieceset','classic'); let css='';
   if(k!=='classic'){ for(const c of 'wb') for(const t of 'pnbrqk') css+=`.pc.${c}.t-${t}{--img:url(${setImg(k,c+t)})}`;
-    css+='.pc,.sq .pc::after,.ghost::after{background-size:contain!important}'; }
+    // 그림 기물은 여백이 커서 작아 보여요: 그림마다 칸을 알맞게 채우게 키우고 아래에 맞춰요(PIECE_FIT, 위가 잘리지 않게)
+    const F=PIECE_FIT[k]; if(F) for(const c of 'wb') for(const t of 'pnbrqk'){ const [z,y]=F[c+t]; css+=`.pc.${c}.t-${t},.sq .pc.${c}.t-${t}::after{background-size:${z}%!important;background-position:50% ${y}%!important}`; } }
   let el=$('pieceSetCss'); if(!el){ el=document.createElement('style'); el.id='pieceSetCss'; document.head.appendChild(el); } el.textContent=css;
   for(const pose of ['wave','cheer','think']) document.documentElement.style.setProperty('--g-'+pose,`url(${guide(pose)})`);
 }

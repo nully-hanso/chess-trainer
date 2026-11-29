@@ -103,7 +103,7 @@ Google Flow(Nano Banana 2.1)에서 고른 시안 "iPad chess game UI mockup"을 
 | `img/ui/pic-{kingdom,brick,train,chef,yi}.webp` | 장별 그림 조각 그림(3:2, 1050×700). 원본은 `design/flow/pic-*.webp` |
 | `pieces/{animal,candy,brick,train,space,chef,yi}/{w,b}{k,q,r,b,n,p}.webp` | 기물 세트(256px, 한 세트 안에서 같은 배율, 아래 맞춤). 원본 시트는 `design/flow/pieces-*.webp` |
 
-기물 세트 시트는 6칸×2줄(위: 밝은 편, 아래: 어두운 편, 왼쪽부터 킹·퀸·룩·비숍·나이트·폰)로 부탁하고 `tools/cut-sheet.py`로 `wk,wq,wr,wb,wn,wp,bk,bq,br,bb,bn,bp` 이름으로 오려요. 어두운 편은 피부색이 아니라 옷과 재료 색으로 구분해요.
+기물 세트 시트는 6칸×2줄(위: 밝은 편, 아래: 어두운 편, 왼쪽부터 킹·퀸·룩·비숍·나이트·폰)로 부탁하고 `tools/cut-sheet.py`로 `wk,wq,wr,wb,wn,wp,bk,bq,br,bb,bn,bp` 이름으로 오려요. 어두운 편은 피부색이 아니라 옷과 재료 색으로 구분해요. 새 세트를 넣으면 index.html의 `PIECE_FIT`(그림마다 크기·위치)도 다시 재서 넣어야 칸에 크게 맞아요.
 
 새 묶음 그림을 오릴 때:
 
