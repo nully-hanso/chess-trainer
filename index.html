@@ -1417,7 +1417,7 @@ const LPZ_RAW="mate1|0FxWD|2r2rk1/pp1b1pp1/5q1p/3pp3/1Pn5/P2QPP2/1PB1N1PP/2R2RK1
 // ================= UI =================
 // ----- 사용자 프로필: 사람마다 진도를 따로 저장 -----
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DATA_KEYS=['path','pathprefs','pieceset','badges','lopen','popen','streak','road','solved','openings','lessons','pzprefs','pzrec','prating','pzstats','grating','gstats','ggame','gprefs','gsaves','pzdone','ghist','stories'];
+const DATA_KEYS=['path','pathprefs','pieceset','badges','mig1','lopen','popen','streak','road','solved','openings','lessons','pzprefs','pzrec','prating','pzstats','grating','gstats','ggame','gprefs','gsaves','pzdone','ghist','stories'];
 const PROF_EMOJI=['🦁','🐰','🐻','🐼','🦊','🐸','🐯','🐧','🦄','🐶','🐱','🐵'];
 const AV_IMG=Object.fromEntries(PROF_EMOJI.map((e,i)=>[e,'img/av/'+['lion','rabbit','bear','panda','fox','frog','tiger','penguin','unicorn','puppy','kitten','monkey'][i]+'.png']));
 const avHTML=(e,cls='av')=>AV_IMG[e]?`<span class="${cls} img" style="--img:url(${AV_IMG[e]})" role="img" aria-label="${e}"></span>`:`<span class="${cls}">${esc(e||'')}</span>`;
@@ -2151,7 +2151,7 @@ function puzzleMove(m){
     const mate=isMate(P.s), r=materialOf(P.s0,P.played); P.mat={r,mate};
     if(z.lp){
       if(!P.failed){ record(true); celebrate(); }
-      if(P.src==='stage'){ markDone(z.lp.id,P.failed?2:1); }
+      markDone(z.lp.id,P.failed?2:1); // 어디서 풀든 푼 문제로 적어요(섞어 풀기 별·그림 조각에 반영)
       const mat=!mate&&r.net<=0?' '+materialText(r):'';
       if(P.src==='stage'){
         const st=stages(P.goal)[P.stg], n=stageProg(st,pzDone(),store.get('solved',{})), full=n>=st.items.length;
@@ -2161,7 +2161,6 @@ function puzzleMove(m){
         if(full){ pathMark('s:'+stageKey()+':'+P.stg); if(P.goal==='mx'){ const S=allStars(), u=st.band; P.overNote+=` · ${starTxt(S[P.stg])} · `+(chDone(S,u)?`${u+1}장 그림 완성! ${PIECE_SETS.find(x=>x[2].ch===u)[1]} 기물이 열렸어요!`:'그림 조각 하나를 열었어요!'); } if(fromPath){ P.pathBack=true; P.overNote+=' · 오늘 화면에서 확인해요'; } }
       } else if(P.src==='rev'){
         const R=P.rev, nm=pzCatName(z.lp); R.res[R.i]=P.failed?2:1;
-        if(!P.failed&&pzDone()[z.lp.id]) markDone(z.lp.id,1);
         const when=P.failed?'10분 뒤':fmtIv(P.nextIv)+' 후';
         P.overNote=`이건 ${nm}${hasJong(nm)?'이었':'였'}어요! · 다음 복습 ${when}`;
         P.msg=(P.failed?'완료! ':'정답! ')+`${nm} · 수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+` · 다음 복습 ${when}`;
@@ -3137,7 +3136,11 @@ function updateBack(){
 { const _st=showTab; showTab=t=>{ _st(t); if(t==='road') renderPath(); updateBack(); requestAnimationFrame(drawTrails); }; document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ fromPath=false; showTab(b.dataset.tab); });
   const mo=new MutationObserver(updateBack); ['lPlay','oPlay','pPlay'].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['style']})); }
 
-applyPieceSet(); renderPath(); renderOpList(); renderLessonList(); renderPuzzleList(); updateBack();
+if(!store.get('mig1',false)){ const d=pzDone(), rec=store.get('pzrec',{});
+  for(const id in rec){ const r=rec[id]; if(r.ok&&PZ_BY_ID[id]&&!d[id]) d[id]=r.lapses?2:1; }
+  store.set('pzdone',d); const sk=store.get('streak',null); if(sk){ sk.best=Math.max(sk.best||0,sk.n||0); store.set('streak',sk); }
+  const S=allStars(), got=store.get('badges',{}); got.rank=Math.max(got.rank||0,rankOf(S)); store.set('badges',got); store.set('mig1',true); }
+applyPieceSet(); checkBadges(); renderPath(); renderOpList(); renderLessonList(); renderPuzzleList(); updateBack();
 // 오프라인 지원(HTTPS 주소나 localhost에서만 동작)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
