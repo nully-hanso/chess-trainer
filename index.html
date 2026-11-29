@@ -1854,7 +1854,15 @@ const savePrefs=()=>store.set('pzprefs',{goal:P.goal,icat:P.icat,level:P.level,s
 // ----- 목표별 퍼즐: 1수 메이트 · 2수 메이트 · 기물 얻기 → 난이도 순 10문제씩 단계로 -----
 // 손으로 만든 설명 있는 문제가 각 목표의 '입문' 단계, 그다음부터 lichess 퍼즐을 쉬운 것부터 10개씩.
 const GOAL_NAME={m1:'1수 메이트',m2:'2수 메이트',mat:'기물 얻기',mx:'섞어 풀기'};
-const GOAL_TXT={mx:'여러 패턴이 섞여 나와요. 어떤 패턴인지는 풀고 나서 알려 줘요. 단계가 올라갈수록 어려워져요.',m1:'상대 킹을 한 수 만에 체크메이트! 단계가 올라갈수록 어려워져요.',
+// 섞어 풀기 1·2장은 패턴 이름 대신 무엇을 할지(목표)를 알려 줘요. 3장부터는 스스로 찾아요
+const MX_GOAL={hangingPiece:'아무도 지키지 않는 상대 기물을 잡으세요.',fork:'한 수로 두 기물을 공격해서 더 가치 있는 기물을 잡으세요.',pin:'상대 기물을 꼼짝 못 하게 묶어서 이득을 보세요.',skewer:'앞의 비싼 기물을 비키게 하고 뒤의 기물을 잡으세요.',
+  discoveredAttack:'내 기물을 비켜서 숨어 있던 공격 길을 여세요.',doubleCheck:'두 기물로 한꺼번에 체크하세요.',trappedPiece:'도망칠 곳이 없는 상대 기물을 잡으세요.',capturingDefender:'지켜 주는 기물부터 잡으세요.',
+  deflection:'지키는 상대 기물을 다른 곳으로 끌어내세요.',attraction:'상대 킹을 불리한 자리로 끌어들이세요.',intermezzo:'당연한 수를 두기 전에 더 강한 수를 먼저 두세요.',xRayAttack:'상대 기물 너머까지 공격하세요.',
+  clearance:'내 기물을 비켜서 다른 기물의 길을 열어 주세요.',interference:'상대 기물 사이에 끼어들어 서로 못 지키게 하세요.',quietMove:'체크도 잡기도 아니지만 막을 수 없는 위협을 만드세요.',defensiveMove:'상대의 위협을 막는 가장 좋은 수를 찾으세요.',
+  underPromotion:'폰을 승진시키세요. 퀸이 아닌 기물이 더 좋을 수도 있어요.',promotion:'폰을 끝 줄까지 보내 승진시키세요.',pawnEndgame:'킹과 폰으로 이기는 길로 가는 수를 찾으세요.',rookEndgame:'룩과 폰으로 이기는 길로 가는 수를 찾으세요.'};
+const mxEasy=()=>P.goal==='mx'&&P.src==='stage'&&stages('mx')[P.stg].band<2;
+const mxGoal=z=>z.type==='mate'?`${z.n}수 만에 체크메이트하세요.`:mxEasy()&&MX_GOAL[z.lp.cat]||'가장 좋은 수를 찾으세요. 어떤 패턴인지는 풀고 나서 알려 줘요.';
+const GOAL_TXT={mx:'여러 패턴이 섞여 나와요. 1·2장은 무엇을 할지 목표를 알려 주고, 3장부터는 스스로 찾아요. 어떤 패턴인지는 풀고 나서 알려 줘요.',m1:'상대 킹을 한 수 만에 체크메이트! 단계가 올라갈수록 어려워져요.',
   m2:'두 수 만에 체크메이트. 내 수 → 상대 응수 → 마무리, 세 수를 미리 읽어요.',
   mat:'교환이 다 끝났을 때 기물 점수를 더 많이 얻는 수를 찾아요. (폰1 · 나이트3 · 비숍3 · 룩5 · 퀸9)'};
 const GOAL_CATS={m1:['mate1'],m2:['mate2'],mat:['hanging','fork','pin','skewer','disc']};
@@ -1922,7 +1930,7 @@ function toZ(lp,review){
 function loadZ(z){
   clearTimeout(P.timer); P.z=z;
   const s0=parseFEN(z.fen), side=z.pre?other(s0.turn):s0.turn;
-  Object.assign(P,{s:s0,side,flip:side==='b',left:z.n||0,li:0,sel:-1,last:null,hint:null,hintLv:0,busy:!!z.pre,done:false,tone:'',failed:false,delta:null,t0:Date.now(),wrongs:0,showGoal:false,played:[],mat:null,s0:s0,alt:''});
+  Object.assign(P,{s:s0,side,flip:side==='b',left:z.n||0,li:0,sel:-1,last:null,hint:null,hintLv:0,busy:!!z.pre,done:false,tone:'',failed:false,delta:null,t0:Date.now(),wrongs:0,showGoal:mxEasy(),played:[],mat:null,s0:s0,alt:''});
   P.msg=z.pre?'상대가 둡니다…':(z.type==='mate'?'메이트할 수 있는 수를 찾아보세요. 체크 → 잡기 → 위협 순으로 후보를 살펴봐요.':'후보 수를 찾아보세요.');
   P.stage={s:P.s,last:null}; P.render();
   if(z.pre) P.timer=setTimeout(()=>{
@@ -2060,7 +2068,7 @@ P.render=()=>{
       b.className=(v===1?'solved ':v===2?'retry ':'')+(i===P.idx?'cur':''); b.title=v===2?'힌트나 다시 하기로 푼 문제':''; b.onclick=()=>loadItem(i); $('pDots').appendChild(b); });
     if(z.lp){
       $('pTitle').textContent=isPt(P.goal)?`${PT[ptKey(P.goal)][0]} ${st.basic?'입문':st.label+'단계'} · ${P.idx+1}번`:`${GOAL_NAME[P.goal]} ${st.label}단계 · ${P.idx+1}번`+(P.goal==='mx'?` · ${P.done?pzCatName(z.lp):'어떤 패턴일까요?'}`:P.goal==='mat'&&P.done?` · ${LPZ_NAME[z.lp.cat]}`:'');
-      $('pGoal').textContent=z.type==='mate'?`${z.n}수 만에 체크메이트하세요.`+(z.n>1?' 상대의 응수는 자동으로 둬요.':''):isPt(P.goal)?ptGoal(ptKey(P.goal)):P.goal==='mx'?'가장 좋은 수를 찾으세요. 어떤 패턴인지는 풀고 나서 알려 줘요.':GOAL_TXT.mat;
+      $('pGoal').textContent=z.type==='mate'?`${z.n}수 만에 체크메이트하세요.`+(z.n>1?' 상대의 응수는 자동으로 둬요.':''):isPt(P.goal)?ptGoal(ptKey(P.goal)):P.goal==='mx'?mxGoal(z):GOAL_TXT.mat;
       $('pLink').innerHTML=P.done?`<a href="https://lichess.org/training/${z.lp.id}" target="_blank" rel="noopener">lichess에서 이 퍼즐 보기 </a> · 퍼즐 출처: lichess.org (CC0)`:'';
     } else {
       $('pTitle').textContent=z.title;
@@ -2081,7 +2089,7 @@ P.render=()=>{
       :P.over.kind==='start'&&P.src==='rev'
       ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-think.png)"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
       :P.over.kind==='start'
-      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-point.png)"><h2>${$('pTitle').textContent}</h2><p>${(z.type==='mate'?`${z.n}수 만에 체크메이트하기`:isPt(P.goal)?ptGoal(ptKey(P.goal)):P.goal==='mx'?'가장 좋은 수 찾기':'기물 점수를 더 많이 얻는 수 찾기')} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-point.png)"><h2>${$('pTitle').textContent}</h2><p>${(z.type==='mate'?`${z.n}수 만에 체크메이트하기`:isPt(P.goal)?ptGoal(ptKey(P.goal)):P.goal==='mx'?mxGoal(z):'기물 점수를 더 많이 얻는 수 찾기')} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
       :`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-${P.failed?'think':'cheer'}.png)"><h2>${P.failed?'완료!':'정답!'}</h2><p>${P.overNote||''}</p><button class="btn primary big" data-pnext>${P.pathBack?'길로 가기':P.src==='rev'&&P.rev.i>=P.rev.q.length-1?'끝':'다음 문제'}${IC('next')}</button><button class="btn" data-phide>${IC('eye')}판 보기</button></div>`;
   } else ov.hidden=true;
   updateBack();
