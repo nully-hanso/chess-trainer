@@ -388,6 +388,10 @@
   .quest .qbar i{display:block;height:100%;width:var(--p);background:var(--olive);border-radius:99px}
   .quest.ok .qi{background:var(--olive);color:#fff}
   .quest.ok b{color:var(--olive-d)}
+  button.quest{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;box-shadow:none;border-radius:0;min-height:60px}
+  button.quest .go{margin-left:auto;color:var(--muted);display:grid;place-items:center}
+  button.quest .go .ic{width:20px;height:20px}
+  button.quest:active{background:var(--paper2)}
   .today .btn.big{width:100%;margin-top:12px}
   .path{display:flex;flex-direction:column;gap:10px;margin:14px 0 12px}
   .unit{background:none}
@@ -449,6 +453,9 @@
   .pic{position:relative;aspect-ratio:3/2;border-radius:var(--r-s);overflow:hidden;background:var(--img) center/cover;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);box-shadow:0 0 0 2px var(--line)}
   .pic .tile{padding:0;margin:0;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;background:rgba(235,221,196,.86);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);border:1.5px solid #FDF3E1;display:grid;place-items:center;font:400 15px var(--display);color:#8C6A3E;transition:opacity .6s}
   .pic .tile.on{opacity:0}
+  .pic .tile.lock{color:#B79B73;cursor:default}.pic .tile.lock .ic{width:22px;height:22px}
+  .pic .tile.nope{animation:nope .35s}
+  @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .pic .tile.gray{background:var(--img) var(--bp)/300% 200% no-repeat;filter:grayscale(1) contrast(.9);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:end;padding-bottom:6px}
   .pic .tile .tst{font:400 14px/1 var(--display);color:var(--amber-d);background:#fff;border-radius:99px;padding:4px 8px;box-shadow:0 2px 0 rgba(0,0,0,.15);letter-spacing:1px}
   .pic .tile:not(.on):active{filter:brightness(.93)}
@@ -1824,21 +1831,23 @@ function renderPath(){
   const lesDone=store.get('lessons',{}), nl=LESSONS.find(l=>!lesDone[l.id]);
   // 오늘 할 일: 줄마다 누르면 바로 가요
   const q=[];
-  if(pDue) q.push(['rev','history','퍼즐 복습',`${Math.min(REV_N,pDue)}문제 · 잊기 전에 한 번 더`]);
+  const grayAll=S.filter(x=>x&&x<3).length;
+  if(pDue) q.push(['rev','history','퍼즐 복습',`${Math.min(REV_N,pDue)}문제 · `+(grayAll?`맞히면 흑백 조각에 색이 들어와요`:'잊기 전에 한 번 더')]);
   if(mst) q.push(['mx','puzzle',`퍼즐 ${mst.label}단계`,`섞어 풀기 · ${stageProg(mst,pzDone(),{})}/${mst.items.length}`]);
   if(nl) q.push(['les','lesson',`레슨: ${lesTitle(nl)}`,`${nl.steps.length}단계`]);
   const go={rev:reviewAll,mx:()=>{ fromPath=true; showTab('puzzle'); openStageOf('mx',mi); updateBack(); },les:()=>{ fromPath=true; showTab('lesson'); openLesson(nl); updateBack(); },play:()=>showTab('play')};
   const first=q[0]?q[0][0]:'play', firstTxt=q[0]?(q[0][0]==='rev'?'복습부터 하기':q[0][2]+(q[0][0]==='mx'?' 풀기':' 배우기')):'대국 두러 가기';
   $('today').innerHTML=`<div class="today-h"><h2>오늘 할 일</h2><button class="stars-n" id="starBtn" aria-label="별 ${stars}개, 모으는 법 보기">★ ${stars}</button><span class="streak${sk?' on':''}"><span class="fl"></span>${sk?`${sk}일째`:'오늘 시작!'}</span></div>`+
-    q.map(([k,ic,t,sub])=>`<div class="quest"><span class="qi">${IC(ic==='history'?'history':'star')}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></div>`).join('')+
+    q.map(([k,ic,t,sub])=>`<button class="quest" data-q="${k}"><span class="qi">${IC(ic==='history'?'history':'star')}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span><span class="go">${IC('next')}</span></button>`).join('')+
     `<div class="quest${nt>=goal?' ok':''}"><span class="qi">${IC(nt>=goal?'check':'star')}</span><span><b>새 진도 ${Math.min(nt,goal)}/${goal}</b><small>${nt>=goal?'오늘 목표 완료!':'레슨이나 퍼즐 단계를 끝내요'}</small></span><span class="qbar"><i style="--p:${Math.min(1,nt/goal)*100}%"></i></span></div>`+
     `<button class="btn primary big" id="pathGo">${esc(firstTxt)}${IC('next')}</button>`;
   $('pathGo').onclick=go[first];
+  $('today').querySelectorAll('[data-q]').forEach(b=>b.onclick=go[b.dataset.q]);
   $('starBtn').onclick=()=>{ const ns=PIECE_SETS.find(x=>x[2].st&&!setOpen(x,S));
     $('starNow').innerHTML=`지금 별 <b>${stars}개</b>(최대 ${S.length*3}개)`+(ns?` · 별 ${ns[2].st-stars}개를 더 모으면 <b>${ns[1]}</b> 기물이 열려요.`:'');
     $('starGo').onclick=()=>{ closeModal('starModal'); go[mst?'mx':'play'](); }; openModal('starModal'); };
   // 길잡이 곰이 지금 할 일을 말해 줘요
-  const [pose,say]=pDue?['think',`틀렸거나 오래 안 본 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 잊기 전에 한 번 더 풀어 보자.`]:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:mst?['point',`${mst.band+1}장 그림 <b>${CH_PIC[mst.band][1]}</b>${hasJong(CH_PIC[mst.band][1])?'을':'를'} 완성하면 <b>${PIECE_SETS.find(x=>x[2].ch===mst.band)[1]}</b> 기물이 열리고 나는 <b>${RANKS[Math.min(5,rankOf(S)+1)][1]}</b>${hasJong(RANKS[Math.min(5,rankOf(S)+1)][1])?'이':'가'} 돼!`]:['cheer','그림을 다 모았어! 이제 대국으로 실력을 뽐내 보자!'];
+  const [pose,say]=pDue?['think',grayAll?`틀렸던 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 복습에서 한 번에 맞히면 흑백 조각에 <b>색</b>이 들어와!`:`틀렸거나 오래 안 본 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 잊기 전에 한 번 더 풀어 보자.`]:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:mst?['point',`${mst.band+1}장 그림 <b>${CH_PIC[mst.band][1]}</b>${hasJong(CH_PIC[mst.band][1])?'을':'를'} 완성하면 <b>${PIECE_SETS.find(x=>x[2].ch===mst.band)[1]}</b> 기물이 열리고 나는 <b>${RANKS[Math.min(5,rankOf(S)+1)][1]}</b>${hasJong(RANKS[Math.min(5,rankOf(S)+1)][1])?'이':'가'} 돼!`]:['cheer','그림을 다 모았어! 이제 대국으로 실력을 뽐내 보자!'];
   $('coach').innerHTML=`<img src="${guide(pose)}" alt="" width="180" height="260"><p>${say}</p>`;
   // 그림 조각: 지금 맞추는 그림 하나만 크게, 나머지 장은 그 장에서 열리는 기물 실루엣 버튼으로
   const curU=mst?mst.band:CH_PIC.length-1, u=PATH_VIEW!=null?PATH_VIEW:curU, [pk,pnm]=CH_PIC[u], T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
@@ -1848,12 +1857,14 @@ function renderPath(){
     `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i];
       return x===3?`<button class="tile on" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 별 3개, 다시 풀기"></button>`
         :x?`<button class="tile gray" data-st="${u*MX_PER+i}" style="--bp:${i%3*50}% ${Math.floor(i/3)*100}%" aria-label="퍼즐 ${st.label}단계 별 ${x}개, 별 3개에 도전"><span class="tst">${starTxt(x)}</span></button>`
+        :(u*MX_PER+i)>0&&!S[u*MX_PER+i-1]?`<button class="tile lock" data-lock="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 잠김, 앞 단계를 먼저 끝내요">${IC('lock')}</button>`
         :`<button class="tile" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 풀기">${st.label}</button>`; }).join('')}</div>`+
     `<p class="sub">${gray?`흑백 조각은 별 3개를 받으면 색이 들어와요. 눌러서 틀렸던 문제에 다시 도전해 봐요! `:''}${n===T.length?(gray?`그림은 완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`):`조각을 누르면 그 단계 퍼즐을 풀어요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
     `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`+
     `<button class="btn big me-go" id="meGo">${IC('edit')}내 기록 · 기물 세트 · 배지 · 설정</button>`;
   $('meGo').onclick=()=>$('who').click();
   $('rewards').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ PATH_VIEW=+b.dataset.ch===curU?null:+b.dataset.ch; renderPath(); });
+  $('rewards').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{ const g=+b.dataset.lock, pv=stages('mx')[g-1]; toast(`앞 조각(${pv.label}단계)을 먼저 끝내면 열려요`); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); });
   $('rewards').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.st; PSEL='mx'+Math.floor(i/MX_PER); fromPath=true; showTab('puzzle'); openStageOf('mx',i); updateBack(); });
 }
 // ----- 내 기록: 등급, 통계, 기물 세트, 배지, 하루 새 진도 -----
@@ -2084,11 +2095,13 @@ function startReview(){
   const by=new Map(); due.forEach(p=>{ if(!by.has(p.cat)) by.set(p.cat,[]); by.get(p.cat).push(p); });
   const lists=[...by.values()], q=[];
   while(q.length<REV_N&&lists.some(l=>l.length)) for(const l of lists){ if(l.length&&q.length<REV_N) q.push(l.shift()); }
-  startPuzzleSet(q,{title:'오늘의 복습',short:'복습',sub:'전에 푼 패턴들이 섞여 나와요. 어떤 패턴인지 알아맞혀 봐요!'});
+  startPuzzleSet(q,{title:'오늘의 복습',short:'복습',sub:'전에 틀렸던 문제가 섞여 나와요. 한 번에 맞히면 별이 늘고, 흑백 그림 조각에 색이 들어와요!'});
 }
-function startPuzzleSet(q,o){ P.rev={q,i:0,res:q.map(()=>0),...o}; showPuzzlePlay(); P.goal='rev'; P.src='rev'; P.gate=true; loadRevItem(0); }
+function startPuzzleSet(q,o){ P.rev={q,i:0,res:q.map(()=>0),s0:allStars(),...o}; showPuzzlePlay(); P.goal='rev'; P.src='rev'; P.gate=true; loadRevItem(0); }
 function loadRevItem(i){ P.rev.i=i; const z=toZ(P.rev.q[i],true); if(P.rev.res[i]) z.recorded=true; loadZ(z); } // 이미 푼 문제를 다시 열면 일정은 그대로
-function finishReview(){ const ok=P.rev.res.filter(v=>v===1).length; if(!P.rev.onDone) markActive(); P.over={kind:'revdone',ok}; if(ok) celebrate(40); P.render(); }
+function finishReview(){ const ok=P.rev.res.filter(v=>v===1).length; if(!P.rev.onDone) markActive();
+  const S=allStars(), s0=P.rev.s0||S, plus=S.reduce((a,b)=>a+b,0)-s0.reduce((a,b)=>a+b,0), col=S.filter((x,i)=>x===3&&s0[i]<3).length;
+  P.over={kind:'revdone',ok,gain:plus>0?` 별 +${plus}개!`+(col?` 그림 조각 ${col}개에 색이 들어왔어요!`:''):''}; if(ok) celebrate(40); if(plus>0) checkBadges(); P.render(); }
 
 P.hist=[];
 function nextInf(){
@@ -2180,7 +2193,7 @@ P.render=()=>{
   const ov=$('pOver');
   if(P.over&&P.view==='play'){ ov.hidden=false;
     ov.innerHTML=P.over.kind==='revdone'
-      ?`<div class="bover-card" data-bear style="--bear:url(${guide('cheer')})"><h2>${P.rev.onDone?P.rev.title+' 끝!':'오늘 복습 끝!'}</h2><p>${P.rev.q.length}문제 중 ${P.over.ok}문제를 한 번에 맞혔어요.${P.rev.onDone?'':P.over.ok<P.rev.q.length?' 틀린 문제는 곧 다시 나와요.':' 다음 복습은 더 나중에 만나요.'}</p><button class="btn primary big" data-plist>${P.rev.onDone||fromPath?'계속':'목록으로'}${IC('next')}</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(${guide('cheer')})"><h2>${P.rev.onDone?P.rev.title+' 끝!':'오늘 복습 끝!'}</h2><p>${P.rev.q.length}문제 중 ${P.over.ok}문제를 한 번에 맞혔어요.${P.over.gain||''}${P.rev.onDone?'':P.over.ok<P.rev.q.length?' 틀린 문제는 곧 다시 나와요.':' 다음 복습은 더 나중에 만나요.'}</p><button class="btn primary big" data-plist>${P.rev.onDone||fromPath?'계속':'목록으로'}${IC('next')}</button></div>`
       :P.over.kind==='start'&&P.src==='rev'
       ?`<div class="bover-card" data-bear style="--bear:url(${guide('think')})"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
       :P.over.kind==='start'
