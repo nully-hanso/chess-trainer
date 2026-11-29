@@ -417,9 +417,8 @@
   /* 넓은 화면(아이패드): 왼쪽은 오늘 할 일(따라 내려옴), 오른쪽은 길 */
   @media (min-width:700px){
     #v-road.on{display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:auto auto 1fr;column-gap:22px;align-items:start}
-    #v-road .today{grid-column:1;grid-row:1;position:sticky;top:12px;z-index:2}
+    #v-road .today{grid-column:1;grid-row:1}
     #v-road .road-acts{grid-column:1;grid-row:2}
-    #v-road>.fold{grid-column:1;grid-row:3}
     #v-road .rewards{grid-column:2;grid-row:1/4;margin-top:0}
   }
   .sect.rev{padding:8px}.sect.rev .item{width:100%}
@@ -428,15 +427,27 @@
   button.quest .go{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
   .rewards{display:grid;gap:12px;margin-top:12px}
   .rw{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px 16px}
-  .rw-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.rw-h h2{margin:0;font-size:21px}.rw-h span{margin-left:auto;font:700 15px system-ui;color:var(--muted)}
+  .rw-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.rw-h h2{margin:0;font-size:21px}
   .rw .sub{margin:8px 0 0;color:var(--muted);font-size:14px}
-  .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 10px}
-  .picw{display:grid;gap:2px}.picw b{font:400 15px var(--display);margin-top:4px}.picw small{font-size:12.5px;color:var(--muted)}.picw.full b{color:var(--olive-d)}
+  .today-h .stars-n{display:inline-flex;align-items:center;gap:3px;font:700 15px/1 system-ui;color:#8a4b0c;background:var(--amber2);border-radius:99px;padding:6px 11px}
+  .today-h .streak{margin-left:6px}.today-h h2{margin-right:auto}
+  .chs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .ch{border:0;background:var(--paper2);border-radius:var(--r-s);padding:6px 2px 6px;display:grid;justify-items:center;gap:1px;font:400 13px var(--display);color:var(--muted);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
+  .ch span{width:46px;height:46px;background:var(--img) center/contain no-repeat;filter:brightness(0);opacity:.5}
+  .ch.full span{filter:none;opacity:1}.ch.full{color:var(--olive-d)}
+  .ch.on{box-shadow:0 0 0 3px var(--blue);background:#fff;color:var(--ink)}
+  .rw-h b{margin-left:auto;font:400 15px var(--display);color:var(--muted)}
+  .me{width:min(640px,100%)}
+  .me h3{margin:18px 0 8px}
+  .me-top{display:flex;align-items:center;gap:14px}
+  .me-top img{width:84px;height:84px;object-fit:contain}
+  .me-top b{font:400 22px var(--display);display:block}.me-top small{color:var(--muted)}
+  .ranks{display:flex;gap:4px;margin-top:8px}.ranks span{flex:1;aspect-ratio:1;background:var(--img) center/contain no-repeat;filter:grayscale(1);opacity:.35}.ranks span.on{filter:none;opacity:1}
+  .me-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .me-stats div{background:var(--paper2);border-radius:var(--r-s);padding:10px 12px}.me-stats b{font:400 22px var(--display);display:block}.me-stats small{color:var(--muted);font-size:13px}
   .pic{position:relative;aspect-ratio:3/2;border-radius:var(--r-s);overflow:hidden;background:var(--img) center/cover;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);box-shadow:0 0 0 2px var(--line)}
   .pic i{background:#EBDDC4;border:1.5px solid #FDF3E1;display:grid;place-items:center;font:400 15px var(--display);color:#C9AE85;transition:opacity .6s}
   .pic i.on{opacity:0}
-  .stars{font:400 26px var(--display);color:var(--amber-d)}
-  .stbar{height:12px;border-radius:99px;background:var(--paper2);overflow:hidden;margin:8px 0 2px}.stbar i{display:block;height:100%;width:var(--p);background:var(--amber);border-radius:99px}
   .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .set{border:0;border-radius:var(--r-s);background:var(--paper2);padding:8px 4px 8px;display:grid;justify-items:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
   .set .k{width:52px;height:52px;background:var(--img) center/contain no-repeat}
@@ -554,10 +565,10 @@
   .bhead .ttl{font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink)}
   #pTitle{white-space:normal;line-height:1.25}
   /* 곰이 말해 주는 안내 말풍선 */
-  .msg{background:var(--card) var(--bear,url(img/ui/bear-wave.png)) 8px 50%/auto 40px no-repeat;padding-left:54px;border:2px solid var(--line);box-shadow:0 3px 0 var(--ledge);color:var(--ink);min-height:3.6em}
+  .msg{background:var(--card) var(--bear,var(--g-wave,url(img/ui/bear-wave.png))) 8px 50%/auto 40px no-repeat;padding-left:54px;border:2px solid var(--line);box-shadow:0 3px 0 var(--ledge);color:var(--ink);min-height:3.6em}
   .msg.ok,.msg.bad{background-image:var(--bear);background-position:8px 50%;background-size:auto 40px;background-repeat:no-repeat}
-  .msg.ok{--bear:url(img/ui/bear-cheer.png);background-color:#EAF6DD;border-color:#BFE0A0;color:#2B5E1B;box-shadow:0 3px 0 #A9CF86}
-  .msg.bad{--bear:url(img/ui/bear-think.png);background-color:#FFF0E0;border-color:#F3C99C;color:#93420C;box-shadow:0 3px 0 #E5B07A}
+  .msg.ok{--bear:var(--g-cheer,url(img/ui/bear-cheer.png));background-color:#EAF6DD;border-color:#BFE0A0;color:#2B5E1B;box-shadow:0 3px 0 #A9CF86}
+  .msg.bad{--bear:var(--g-think,url(img/ui/bear-think.png));background-color:#FFF0E0;border-color:#F3C99C;color:#93420C;box-shadow:0 3px 0 #E5B07A}
   .msg.task{background-image:none;padding-left:13px;background-color:var(--amber2);border-color:#F0D58C;box-shadow:0 3px 0 #E5C36A;min-height:0}
   /* 색 버튼: 힌트는 노랑, 다시·무르기는 파랑, 다음은 초록 */
   #pHint,#lHint,#oHint,#gHint{background:#FFC94D;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 4px 0 var(--amber-d)}
@@ -617,9 +628,8 @@
     #v-road .coach p{margin:0;order:-1}
     #v-road .coach p::before{left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--card)}
     #v-road .road-acts{grid-row:3}
-    #v-road>.fold{grid-row:4}
-    #v-road.on{grid-template-rows:auto auto auto 1fr}
-    #v-road .rewards{grid-row:1/5}
+    #v-road.on{grid-template-rows:auto auto 1fr}
+    #v-road .rewards{grid-row:1/4}
   }
 </style>
 </head>
@@ -667,7 +677,7 @@
     <div class="brand"><span class="logo" aria-hidden="true"></span>체스 첫걸음</div>
   </div>
   <div class="topr"><button class="snd" id="snd" title="소리 끄기" aria-label="소리"><svg class="ic"><use href="#i-sound"/></svg></button>
-  <button class="who" id="who" title="누가 하고 있나요?"><span class="av" id="whoAv"></span><span id="whoName">나</span><svg class="ic sm"><use href="#i-next"/></svg></button></div>
+  <button class="who" id="who" title="내 기록"><span class="av" id="whoAv"></span><span id="whoName">나</span><svg class="ic sm"><use href="#i-next"/></svg></button></div>
 </header>
 <nav>
   <button data-tab="road" class="on"><span class="ic" aria-hidden="true"></span>오늘</button>
@@ -683,11 +693,6 @@
     <div class="today" id="today"></div>
     <div class="coach" id="coach"></div>
     <div class="road-acts" id="roadActs"></div>
-    <details class="fold"><summary>어른을 위한 안내</summary>
-      <p class="fold-txt">‘오늘’은 그날 할 일과 모은 보상을 보여 줘요. 배우기는 레슨 탭, 연습은 퍼즐 탭에서 해요. 퍼즐은 잊어버릴 때쯤 다시 나와요(간격 반복).</p>
-      <p class="fold-txt">퍼즐 섞어 풀기 한 단계(10문제)를 끝내면 그림 조각 하나와 별 1~3개를 받아요. 별 3개는 10문제를 모두 한 번에, 2개는 7문제 이상을 한 번에 맞혔을 때예요. 장마다 그림 한 장(6조각)을 완성하면 그 그림과 어울리는 기물 세트가 열리고, 별을 모으면 사탕·우주 기물이 열려요.</p>
-      <h3>하루 새 진도</h3><div class="seg small" id="pathDaily"></div>
-    </details>
     <div class="rewards" id="rewards"></div>
   </section>
 
@@ -895,6 +900,12 @@
   <div class="sheet-head"><h2>기보 읽는 법</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <p class="lead">기보는 체스의 “받아쓰기”예요. 한 수를 <b>기물 글자 + 도착 칸</b>으로 적어요.</p>
   <div class="ntable" id="notationTable"></div>
+</div></div>
+
+<!-- 내 기록: 등급·통계·기물 세트·배지·설정 -->
+<div class="modal" id="meModal"><div class="sheet me">
+  <div class="sheet-head"><h2 id="meName">내 기록</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div id="meBody"></div>
 </div></div>
 
 <!-- 누가 할래요? -->
@@ -1694,7 +1705,7 @@ function bindUnits(box,key){
   box.querySelectorAll('details.unit').forEach(d=>{ d._s=d.open; d.addEventListener('toggle',()=>{ if(d.open===d._s) return; d._s=d.open; const o=store.get(key,{}); o[d.dataset.u]=d.open; store.set(key,o); drawTrails(); }); });
   requestAnimationFrame(drawTrails);
 }
-const coachHTML=(pose,say)=>`<div class="coach"><img src="img/ui/bear-${pose}.png" alt="" width="170" height="245"><p>${say}</p></div>`;
+const coachHTML=(pose,say)=>`<div class="coach"><img src="${guide(pose)}" alt="" width="170" height="245"><p>${say}</p></div>`;
 // ----- 보상: 섞어 풀기 단계마다 별(1~3)과 그림 조각 하나, 별을 모으면 기물 세트, 기록마다 배지 -----
 function stageStars(st){ const d=pzDone(), v=st.items.map(x=>d[x.lp.id]||0); if(v.some(x=>!x)) return 0;
   const f=v.filter(x=>x===1).length; return f>=v.length?3:f>=v.length*.7?2:1; }
@@ -1705,6 +1716,10 @@ const CH_PIC=[['kingdom','체스 왕국'],['brick','블록 마을'],['train','�
 // 기물 세트: [키, 이름, 여는 조건] 조건은 {ch:장 번호} 또는 {st:별 수}. 그림은 pieces/<키>/wk.webp 처럼(기본은 pieces/*.svg)
 const PIECE_SETS=[['classic','기본',{}],['animal','동물',{ch:0}],['candy','사탕',{st:20}],['brick','블록',{ch:1}],['train','기차',{ch:2}],['space','우주',{st:45}],['chef','요리사',{ch:3}],['yi','이순신',{ch:4}]];
 const setImg=(k,pc)=>k==='classic'?`pieces/${pc}.svg`:`pieces/${k}/${pc}.webp`;
+// 등급: 섞어 풀기 단계를 5개 끝낼 때마다 폰 → 나이트 → 비숍 → 룩 → 퀸 → 킹
+const RANKS=[['p','폰'],['n','나이트'],['b','비숍'],['r','룩'],['q','퀸'],['k','킹']], RANK_PER=5;
+const rankOf=S=>Math.min(RANKS.length-1,Math.floor(S.filter(x=>x>0).length/RANK_PER));
+const guide=pose=>{ const k=store.get('pieceset','classic'); return k==='classic'?`img/ui/bear-${pose}.png`:setImg(k,'w'+RANKS[rankOf(allStars())][0]); };
 const chDone=(S,u)=>S.slice(u*MX_PER,(u+1)*MX_PER).every(x=>x>0);
 const setOpen=([,,c],S)=>c.ch!=null?chDone(S,c.ch):!(c.st>S.reduce((a,b)=>a+b,0));
 const setNeed=([,,c])=>c.ch!=null?`${c.ch+1}장 그림 완성`:`★ ${c.st}개`;
@@ -1713,6 +1728,7 @@ function applyPieceSet(){
   if(k!=='classic'){ for(const c of 'wb') for(const t of 'pnbrqk') css+=`.pc.${c}.t-${t}{--img:url(${setImg(k,c+t)})}`;
     css+='.pc,.sq .pc::after,.ghost::after{background-size:contain!important}'; }
   let el=$('pieceSetCss'); if(!el){ el=document.createElement('style'); el.id='pieceSetCss'; document.head.appendChild(el); } el.textContent=css;
+  for(const pose of ['wave','cheer','think']) document.documentElement.style.setProperty('--g-'+pose,`url(${guide(pose)})`);
 }
 const BADGES=()=>[ // [키, 이름, 설명, 그림, 조건] (퍼즐 데이터가 아래에서 정해져서 부를 때 만들어요)
   ['first','첫 정답','퍼즐을 처음 맞혔어요','star',()=>store.get('pzstats',{}).ok>=1],
@@ -1726,17 +1742,18 @@ const BADGES=()=>[ // [키, 이름, 설명, 그림, 조건] (퍼즐 데이터가
   ['lessons','레슨 졸업','레슨을 모두 끝냈어요','chest-open',()=>{ const d=store.get('lessons',{}); return LESSONS.every(l=>d[l.id]); }],
 ];
 function checkBadges(){ // 새로 받은 배지와 새로 열린 기물 세트를 알려 줘요(세트는 '열림'으로 기억)
-  const got=store.get('badges',{}), S=allStars(), nw=BADGES().filter(([k,,,,f])=>!got[k]&&f(S)), ns=PIECE_SETS.filter(x=>x[0]!=='classic'&&!got['set:'+x[0]]&&setOpen(x,S));
-  if(!nw.length&&!ns.length) return; nw.forEach(([k])=>got[k]=Date.now()); ns.forEach(x=>got['set:'+x[0]]=Date.now()); store.set('badges',got);
-  const msg=[nw.length?`새 배지! ${nw.map(b=>b[1]).join(', ')}`:'',ns.length?`새 기물 세트: ${ns.map(x=>x[1]).join(', ')}! 오늘 화면에서 골라 봐요`:''].filter(Boolean).join(' · ');
+  const got=store.get('badges',{}), S=allStars(), nw=BADGES().filter(([k,,,,f])=>!got[k]&&f(S)), ns=PIECE_SETS.filter(x=>x[0]!=='classic'&&!got['set:'+x[0]]&&setOpen(x,S)), rk=rankOf(S), up=rk>(got.rank||0);
+  if(!nw.length&&!ns.length&&!up) return; nw.forEach(([k])=>got[k]=Date.now()); ns.forEach(x=>got['set:'+x[0]]=Date.now()); if(up) got.rank=rk; store.set('badges',got);
+  if(up) applyPieceSet();
+  const msg=[up?`등급이 올랐어요! 이제 ${RANKS[rk][1]}!`:'',nw.length?`새 배지! ${nw.map(b=>b[1]).join(', ')}`:'',ns.length?`새 기물 세트: ${ns.map(x=>x[1]).join(', ')}! 내 기록에서 골라 봐요`:''].filter(Boolean).join(' · ');
   setTimeout(()=>{ toast(msg); celebrate(40); },900);
 }
+let PATH_VIEW=null; // 실루엣 버튼으로 다른 장 그림을 볼 때
 function renderPath(){
   const S=allStars(), stars=S.reduce((a,b)=>a+b,0), tiles=S.filter(x=>x>0).length;
   const pDue=dueList().length, goal=dailyGoal(), nt=newToday(), sk=streakN();
   const mi=S.findIndex(x=>x===0), mst=mi>=0?stages('mx')[mi]:null;
   const lesDone=store.get('lessons',{}), nl=LESSONS.find(l=>!lesDone[l.id]);
-  const nextSet=PIECE_SETS.find(x=>x[2].st&&!setOpen(x,S));
   // 오늘 할 일: 줄마다 누르면 바로 가요
   const q=[];
   if(pDue) q.push(['rev','history','퍼즐 복습',`${Math.min(REV_N,pDue)}문제 · 잊기 전에 한 번 더`]);
@@ -1744,7 +1761,7 @@ function renderPath(){
   if(nl) q.push(['les','lesson',`레슨: ${lesTitle(nl)}`,`${nl.steps.length}단계`]);
   const go={rev:reviewAll,mx:()=>{ fromPath=true; showTab('puzzle'); openStageOf('mx',mi); updateBack(); },les:()=>{ fromPath=true; showTab('lesson'); openLesson(nl); updateBack(); },play:()=>showTab('play')};
   const first=q[0]?q[0][0]:'play', firstTxt=q[0]?(q[0][0]==='rev'?'복습부터 하기':q[0][2]+(q[0][0]==='mx'?' 풀기':' 배우기')):'대국 두러 가기';
-  $('today').innerHTML=`<div class="today-h"><h2>오늘 할 일</h2><span class="streak${sk?' on':''}"><span class="fl"></span>${sk?`${sk}일째`:'오늘 시작!'}</span></div>`+
+  $('today').innerHTML=`<div class="today-h"><h2>오늘 할 일</h2><span class="stars-n" title="모은 별">★ ${stars}</span><span class="streak${sk?' on':''}"><span class="fl"></span>${sk?`${sk}일째`:'오늘 시작!'}</span></div>`+
     q.map(([k,ic,t,sub])=>`<button class="quest" data-q="${k}"><span class="qi">${IC(ic==='history'?'history':'star')}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span><span class="go">›</span></button>`).join('')+
     `<div class="quest${nt>=goal?' ok':''}"><span class="qi">${IC(nt>=goal?'check':'star')}</span><span><b>새 진도 ${Math.min(nt,goal)}/${goal}</b><small>${nt>=goal?'오늘 목표 완료!':'레슨이나 퍼즐 단계를 끝내요'}</small></span><span class="qbar"><i style="--p:${Math.min(1,nt/goal)*100}%"></i></span></div>`+
     `<button class="btn primary big" id="pathGo">${esc(firstTxt)}${IC('next')}</button>`;
@@ -1752,19 +1769,36 @@ function renderPath(){
   $('pathGo').onclick=go[first];
   // 길잡이 곰이 지금 할 일을 말해 줘요
   const [pose,say]=pDue?['think','잊어버리기 전에 복습부터 해 볼까?']:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:mst?['point',`${mst.band+1}장 그림 <b>${CH_PIC[mst.band][1]}</b>${hasJong(CH_PIC[mst.band][1])?'을':'를'} 완성하면 <b>${PIECE_SETS.find(x=>x[2].ch===mst.band)[1]}</b> 기물이 열려!`]:['cheer','그림을 다 모았어! 이제 대국으로 실력을 뽐내 보자!'];
-  $('coach').innerHTML=`<img src="img/ui/bear-${pose}.png" alt="" width="180" height="260"><p>${say}</p>`;
-  // 보상
-  const cur=store.get('pieceset','classic'), got=store.get('badges',{});
-  $('rewards').innerHTML=
-    `<div class="rw"><div class="rw-h"><h2>그림 조각</h2><span>${tiles}/${S.length}</span></div><div class="pics">${CH_PIC.map(([k,nm],u)=>{ const T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
-      return `<div class="picw${n===T.length?' full':''}"><div class="pic" style="--img:url(img/ui/pic-${k}.webp)">${T.map((x,i)=>`<i class="${x?'on':''}">${x?'':u*MX_PER+i+1}</i>`).join('')}</div><b>${u+1}장 · ${n===T.length?nm:'???'}</b><small>${n}/${T.length}조각</small></div>`; }).join('')}</div><p class="sub">퍼즐 섞어 풀기 한 단계를 끝낼 때마다 한 조각씩 열려요. 그림을 완성하면 새 기물 세트가 열려요.</p></div>`+
-    `<div class="rw"><div class="rw-h"><h2>별</h2><span>${stars}/${S.length*3}</span></div><div class="stars">★ ${stars}</div>${nextSet?`<div class="stbar"><i style="--p:${stars/nextSet[2].st*100}%"></i></div><p class="sub">${nextSet[1]} 기물까지 별 ${nextSet[2].st-stars}개 남았어요. 한 단계를 모두 한 번에 맞히면 별 3개!</p>`:'<p class="sub">별로 여는 기물 세트를 모두 열었어요!</p>'}</div>`+
-    `<div class="rw"><div class="rw-h"><h2>기물 세트</h2><span>${PIECE_SETS.filter(x=>setOpen(x,S)).length}/${PIECE_SETS.length}</span></div><div class="sets">${PIECE_SETS.map(x=>{ const [k,nm]=x, op=setOpen(x,S); return `<button class="set${k===cur?' on':''}${op?'':' lock'}" data-set="${k}"><span class="k" style="--img:url(${setImg(k,'wk')})"></span><b>${nm}</b><small>${k===cur?'쓰는 중':op?'고르기':setNeed(x)}</small></button>`; }).join('')}</div></div>`+
-    `<div class="rw"><div class="rw-h"><h2>배지</h2><span>${BADGES().filter(b=>got[b[0]]).length}/${BADGES().length}</span></div><div class="badges">${BADGES().map(([k,nm,d,img])=>`<div class="bdg${got[k]?'':' lock'}"><span style="--img:url(img/ui/${img}.png)"></span><b>${nm}</b><small>${d}</small></div>`).join('')}</div></div>`;
-  $('rewards').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{ const st=PIECE_SETS.find(x=>x[0]===b.dataset.set);
-    if(!setOpen(st,S)) return toast(`${setNeed(st)}하면 열려요!`.replace('개하면','개를 모으면'));
-    store.set('pieceset',st[0]); applyPieceSet(); renderPath(); toast(`${st[1]} 기물로 바꿨어요!`); });
-  segButtons($('pathDaily'),[[1,'1칸'],[2,'2칸'],[3,'3칸'],[5,'5칸']],goal,v=>{ store.set('pathprefs',{daily:v}); renderPath(); },'small');
+  $('coach').innerHTML=`<img src="${guide(pose)}" alt="" width="180" height="260"><p>${say}</p>`;
+  // 그림 조각: 지금 맞추는 그림 하나만 크게, 나머지 장은 그 장에서 열리는 기물 실루엣 버튼으로
+  const curU=mst?mst.band:CH_PIC.length-1, u=PATH_VIEW!=null?PATH_VIEW:curU, [pk,pnm]=CH_PIC[u], T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
+  const chSet=v=>PIECE_SETS.find(x=>x[2].ch===v);
+  $('rewards').innerHTML=`<div class="rw"><div class="rw-h"><h2>${u+1}장 그림${n===T.length?' · '+pnm:''}</h2><b>${n}/${T.length}조각</b></div>`+
+    `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>`<i class="${x?'on':''}">${x?'':stages('mx')[u*MX_PER+i].label}</i>`).join('')}</div>`+
+    `<p class="sub">${n===T.length?`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`퍼즐 ${u+1}장 단계를 하나 끝낼 때마다 한 조각씩 열려요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
+    `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`;
+  $('rewards').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ PATH_VIEW=+b.dataset.ch===curU?null:+b.dataset.ch; renderPath(); });
+}
+// ----- 내 기록: 등급, 통계, 기물 세트, 배지, 하루 새 진도 -----
+function renderMe(){
+  const S=allStars(), stars=S.reduce((a,b)=>a+b,0), tiles=S.filter(x=>x).length, rk=rankOf(S), cur=store.get('pieceset','classic'), got=store.get('badges',{});
+  const me=PROFILES.find(p=>p.id===CUR), st=store.get('pzstats',{tried:0,ok:0,best:0}), gs=store.get('gstats',{}), sk=store.get('streak',{}), les=store.get('lessons',{}), ops=store.get('openings',{});
+  const setK=cur==='classic'?'animal':cur, left=RANK_PER-tiles%RANK_PER;
+  $('meName').textContent=`${me.name}의 기록`;
+  const stat=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+  $('meBody').innerHTML=
+    `<div class="me-top"><img src="${guide('wave')}" alt=""><div><b>${RANKS[rk][1]} 등급</b><small>${rk<RANKS.length-1?`퍼즐 단계 ${left}개를 더 끝내면 ${RANKS[rk+1][1]}!`:'가장 높은 등급이에요!'}</small></div><button class="btn small" id="meSwitch" style="margin-left:auto">${IC('edit')}사람 바꾸기</button></div>`+
+    `<div class="ranks">${RANKS.map(([p],i)=>`<span class="${i<=rk?'on':''}" style="--img:url(${setImg(setK,'w'+p)})" title="${RANKS[i][1]}"></span>`).join('')}</div>`+
+    `<h3>통계</h3><div class="me-stats">${stat('★ '+stars,'모은 별 (최대 '+S.length*3+')')+stat(tiles+'/'+S.length,'그림 조각')+stat(store.get('prating',800),'퍼즐 점수')+stat(`${st.ok||0}/${st.tried||0}`,'맞힌 퍼즐'+(st.tried?` (${Math.round(st.ok/st.tried*100)}%)`:''))+stat(st.best||0,'최고 연속 정답')+stat(`${streakN()}일`,`연속 (최고 ${sk.best||streakN()}일)`)+stat(`${LESSONS.filter(l=>les[l.id]).length}/${LESSONS.length}`,'끝낸 레슨')+stat(`${OPENINGS.filter(o=>ops[o.id]).length}/${OPENINGS.length}`,'익힌 오프닝')+(gs.n?stat(`${gs.w||0}승 ${gs.l||0}패`,'대국 '+store.get('grating',800)+'점'):'')}</div>`+
+    `<h3>기물 세트</h3><div class="sets">${PIECE_SETS.map(x=>{ const [k,nm]=x, op=setOpen(x,S); return `<button class="set${k===cur?' on':''}${op?'':' lock'}" data-set="${k}"><span class="k" style="--img:url(${setImg(k,'wk')})"></span><b>${nm}</b><small>${k===cur?'쓰는 중':op?'고르기':setNeed(x)}</small></button>`; }).join('')}</div>`+
+    `<p class="sub">세트를 바꾸면 판의 기물과 안내 캐릭터가 함께 바뀌어요. 기본 세트의 안내는 곰이에요.</p>`+
+    `<h3>배지 ${BADGES().filter(b=>got[b[0]]).length}/${BADGES().length}</h3><div class="badges">${BADGES().map(([k,nm,d,img])=>`<div class="bdg${got[k]?'':' lock'}"><span style="--img:url(img/ui/${img}.png)"></span><b>${nm}</b><small>${d}</small></div>`).join('')}</div>`+
+    `<h3>하루 새 진도 목표</h3><div class="seg small" id="meDaily"></div>`;
+  $('meBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{ const x=PIECE_SETS.find(y=>y[0]===b.dataset.set);
+    if(!setOpen(x,S)) return toast(x[2].ch!=null?`${setNeed(x)}하면 열려요!`:`별 ${x[2].st}개를 모으면 열려요. 지금 ${stars}개!`);
+    store.set('pieceset',x[0]); applyPieceSet(); renderMe(); renderPath(); renderLessonList(); renderPuzzleList(); toast(`${x[1]} 기물로 바꿨어요!`); });
+  segButtons($('meDaily'),[[1,'1칸'],[2,'2칸'],[3,'3칸'],[5,'5칸']],dailyGoal(),v=>{ store.set('pathprefs',{daily:v}); renderMe(); renderPath(); },'small');
+  $('meSwitch').onclick=()=>{ closeModal('meModal'); renderProfiles(); showForm(false); $('profModal').classList.add('on'); };
 }
 // 칸과 칸을 구불구불한 길로 이어요(지나온 길은 진하게)
 function drawTrails(){
@@ -2064,12 +2098,12 @@ P.render=()=>{
   const ov=$('pOver');
   if(P.over&&P.view==='play'){ ov.hidden=false;
     ov.innerHTML=P.over.kind==='revdone'
-      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-cheer.png)"><h2>${P.rev.onDone?P.rev.title+' 끝!':'오늘 복습 끝!'}</h2><p>${P.rev.q.length}문제 중 ${P.over.ok}문제를 한 번에 맞혔어요.${P.rev.onDone?'':P.over.ok<P.rev.q.length?' 틀린 문제는 곧 다시 나와요.':' 다음 복습은 더 나중에 만나요.'}</p><button class="btn primary big" data-plist>${P.rev.onDone||fromPath?'계속':'목록으로'}${IC('next')}</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(${guide('cheer')})"><h2>${P.rev.onDone?P.rev.title+' 끝!':'오늘 복습 끝!'}</h2><p>${P.rev.q.length}문제 중 ${P.over.ok}문제를 한 번에 맞혔어요.${P.rev.onDone?'':P.over.ok<P.rev.q.length?' 틀린 문제는 곧 다시 나와요.':' 다음 복습은 더 나중에 만나요.'}</p><button class="btn primary big" data-plist>${P.rev.onDone||fromPath?'계속':'목록으로'}${IC('next')}</button></div>`
       :P.over.kind==='start'&&P.src==='rev'
-      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-think.png)"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(${guide('think')})"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
       :P.over.kind==='start'
-      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-point.png)"><h2>${esc(P.ttl)}</h2><p>${esc(P.goalTxt)} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
-      :`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-${P.failed?'think':'cheer'}.png)"><h2>${P.failed?'완료!':'정답!'}</h2><p>${P.overNote||''}</p><button class="btn primary big" data-pnext>${P.pathBack?'오늘로':P.src==='rev'&&P.rev.i>=P.rev.q.length-1?'끝':'다음 문제'}${IC('next')}</button><button class="btn" data-phide>${IC('eye')}판 보기</button></div>`;
+      ?`<div class="bover-card" data-bear style="--bear:url(${guide('point')})"><h2>${esc(P.ttl)}</h2><p>${esc(P.goalTxt)} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
+      :`<div class="bover-card" data-bear style="--bear:url(${guide(P.failed?'think':'cheer')})"><h2>${P.failed?'완료!':'정답!'}</h2><p>${P.overNote||''}</p><button class="btn primary big" data-pnext>${P.pathBack?'오늘로':P.src==='rev'&&P.rev.i>=P.rev.q.length-1?'끝':'다음 문제'}${IC('next')}</button><button class="btn" data-phide>${IC('eye')}판 보기</button></div>`;
   } else ov.hidden=true;
   updateBack();
 };
@@ -2829,8 +2863,8 @@ G.render=()=>{
   const ov=$('gOver');
   if(!g){ const sum=human?`${esc(gFriendOf(gPrefs.friend).name)}와 둘이서`:`봇(${gBotR()}점)과`;
     const col={w:'백(먼저)',b:'흑',r:'랜덤'}[gPrefs.color];
-    ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-wave.png)"><h2>대국 준비</h2><p>${sum} · 나는 ${col}<br>오른쪽에서 바꿀 수 있어요</p><button class="btn primary big" data-gstart>${IC('play')}대국 시작</button></div>`; }
-  else if(G.done&&!G.rev&&!G.hideOver){ ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-cheer.png)">${G.res||''}<button class="btn primary big" data-gagain>한 판 더</button>${G.lastHist?`<button class="btn" data-greview>${IC('search')}복기하기</button>`:''}<button class="btn" data-ghide>${IC('eye')}판 보기</button></div>`; }
+    ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(${guide('wave')})"><h2>대국 준비</h2><p>${sum} · 나는 ${col}<br>오른쪽에서 바꿀 수 있어요</p><button class="btn primary big" data-gstart>${IC('play')}대국 시작</button></div>`; }
+  else if(G.done&&!G.rev&&!G.hideOver){ ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(${guide('cheer')})">${G.res||''}<button class="btn primary big" data-gagain>한 판 더</button>${G.lastHist?`<button class="btn" data-greview>${IC('search')}복기하기</button>`:''}<button class="btn" data-ghide>${IC('eye')}판 보기</button></div>`; }
   else ov.hidden=true;
   updateBack();
 };
@@ -3081,10 +3115,10 @@ $('psave').onclick=()=>{
   LS.set('chess.current',id); sessionStorage.setItem('chess.picked','1'); location.reload();
 };
 $('pclose').onclick=()=>$('profModal').classList.remove('on');
-$('who').onclick=()=>{ renderProfiles(); showForm(false); $('profModal').classList.add('on'); };
+$('who').onclick=()=>{ renderMe(); openModal('meModal'); };
 renderWho();
 $('snd').onclick=()=>{ setMute(!MUTE); if(!MUTE){ ac(); sfx('move'); } }; setMute(MUTE);
-if(PROFILES.length>1&&!sessionStorage.getItem('chess.picked')) $('who').click();
+if(PROFILES.length>1&&!sessionStorage.getItem('chess.picked')){ renderProfiles(); showForm(false); $('profModal').classList.add('on'); }
 
 
 // ----- 뒤로 버튼: 화면마다 위치를 찾지 않게 언제나 왼쪽 위 같은 자리 -----
