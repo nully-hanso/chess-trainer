@@ -2373,15 +2373,15 @@ $('pOver').addEventListener('click',e=>{
 $('pStageBtn').onclick=()=>{ $('pStageSheet').querySelector('h2').textContent=P.src==='inf'?'테마·난이도 정하기':'진도 정하기'; openModal('pStageSheet'); };
 
 $('pHint').onclick=puzzleHint;
-// 힌트는 3분 동안 스스로 생각해 보거나 5번 틀린 다음에: 퍼즐·레슨 단계·오프닝 연습은 시작부터, 대국은 마지막 수부터 세요
-const HINT_WAIT=180e3, HINT_WRONG=5;
+// 힌트는 90초 동안 스스로 생각해 보거나 5번 틀린 다음에: 퍼즐·레슨 단계·오프닝 연습은 시작부터, 대국은 마지막 수부터 세요
+const HINT_WAIT=90e3, HINT_WRONG=5;
 setInterval(()=>{
   for(const [id,t0,w] of [['pHint',P.t0,P.wrongs],['lHint',L.t0,L.fails],['oHint',O.t0,O.mistakes],['gHint',G.t0,0]]){
     const b=$(id), left=t0&&!(w>=HINT_WRONG)?HINT_WAIT-(Date.now()-t0):0;
     if(left>0){ const s=Math.ceil(left/1000); b.dataset.wait=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; } else delete b.dataset.wait;
   }
 },1000);
-document.addEventListener('click',e=>{ if(e.target.closest('.btn[data-wait]')){ e.stopImmediatePropagation(); e.preventDefault(); toast('힌트는 3분 동안 스스로 생각해 보거나, 5번 틀린 다음에 쓸 수 있어요.'); } },true);
+document.addEventListener('click',e=>{ if(e.target.closest('.btn[data-wait]')){ e.stopImmediatePropagation(); e.preventDefault(); toast('힌트는 90초 동안 스스로 생각해 보거나, 5번 틀린 다음에 쓸 수 있어요.'); } },true);
 $('pReset').onclick=()=>loadZ(P.z);
 $('pNext').onclick=()=>{
   if(P.pathBack&&P.done) return backToPath();
