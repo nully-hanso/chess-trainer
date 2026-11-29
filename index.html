@@ -567,6 +567,14 @@
   .turn.w{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--line),0 3px 0 var(--ledge)}
   .bhead .ttl{font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink)}
   #pTitle{white-space:normal;line-height:1.25}
+  .peek{display:inline-grid;vertical-align:middle;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;border-radius:99px;background:var(--paper2);box-shadow:0 0 0 2px var(--line),0 3px 0 var(--ledge);padding:6px 14px;min-height:44px;align-items:center;font-family:var(--display);font-size:17px;color:var(--ink);max-width:100%}
+  .peek>span{grid-area:1/1;transition:opacity .12s}
+  .peek .pk-h{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .peek .pk-h .ic{width:20px;height:20px}
+  .peek .pk-h small{font-family:system-ui;font-weight:700;font-size:12px;opacity:.8}
+  .peek .pk-t{opacity:0;white-space:normal}
+  .peek.show{background:var(--amber2);box-shadow:0 0 0 2px var(--amber),0 1px 0 var(--amber-d);transform:translateY(2px)}
+  .peek.show .pk-h{opacity:0}.peek.show .pk-t{opacity:1}
   /* 곰이 말해 주는 안내 말풍선 */
   .msg{background:var(--card) var(--bear,var(--g-wave,url(img/ui/bear-wave.png))) 8px 50%/auto 40px no-repeat;padding-left:54px;border:2px solid var(--line);box-shadow:0 3px 0 var(--ledge);color:var(--ink);min-height:3.6em}
   .msg.ok,.msg.bad{background-image:var(--bear);background-position:8px 50%;background-size:auto 40px;background-repeat:no-repeat}
@@ -1645,6 +1653,13 @@ const IC=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 // 이름처럼 사람이 입력한 글자를 화면 코드(HTML)에 넣을 때는 꼭 esc()로 감싸요
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function openModal(id){ $(id).classList.add('on'); }
+// 가려 둔 글: 꾹 누르는 동안만 보여요
+const peekHTML=t=>`<span class="peek" role="button" tabindex="0" aria-label="목표: ${esc(t)}"><span class="pk-h">${IC('eye')}목표 보기 <small>꾹 누르기</small></span><span class="pk-t">${esc(t)}</span></span>`;
+{ const on=e=>{ const p=e.target.closest&&e.target.closest('.peek'); if(!p) return; e.preventDefault(); p.classList.add('show'); };
+  const off=()=>document.querySelectorAll('.peek.show').forEach(p=>p.classList.remove('show'));
+  addEventListener('pointerdown',on); ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,off));
+  addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('peek')){ e.preventDefault(); e.target.classList.add('show'); } });
+  addEventListener('keyup',off); addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('.peek')) e.preventDefault(); }); }
 function closeModal(id){ $(id).classList.remove('on'); }
 addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal.on').forEach(m=>{ if(m.id!=='profModal'||PROFILES.length<2||sessionStorage.getItem('chess.picked')) m.classList.remove('on'); }); });
 document.addEventListener('click',e=>{
@@ -2149,7 +2164,8 @@ P.render=()=>{
     }
     $('pNext').innerHTML=(!P.done?'건너뛰기':P.idx<st.items.length-1?'다음 문제':P.stg<L.length-1?'다음 단계':'처음 단계로')+IC('next');
   }
-  $('pTitle').textContent=P.goalTxt.replace(/\.$/,''); // 판 위에는 '무엇을 할지' 한 줄만
+  { const g=P.goalTxt.replace(/\.$/,''), key=(P.done?'1':'0')+g, el=$('pTitle'); // 목표는 가려 두고, 꾹 누르는 동안만 보여요(풀고 나면 그대로 보여요)
+    if(el.dataset.k!==key){ el.dataset.k=key; el.innerHTML=P.done?esc(g):peekHTML(g); } }
   $('pStoryBtn').hidden=!['m1','m2','mat','mix'].includes(P.goal); // 설명 묶음이 있는 문제 모음에서만
   $('pNext').classList.toggle('primary',!!P.done);
   $('pTurn').textContent=P.side==='w'?'백 차례':'흑 차례'; $('pTurn').className='turn '+P.side;
@@ -2163,7 +2179,7 @@ P.render=()=>{
       :P.over.kind==='start'&&P.src==='rev'
       ?`<div class="bover-card" data-bear style="--bear:url(${guide('think')})"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
       :P.over.kind==='start'
-      ?`<div class="bover-card" data-bear style="--bear:url(${guide('point')})"><h2>${esc(P.ttl)}</h2><p>${esc(P.goalTxt)} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(${guide('point')})"><h2>${esc(P.ttl)}</h2><p>${P.side==='w'?'백':'흑'} 차례예요.</p><p>${peekHTML(P.goalTxt.replace(/\.$/,''))}</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
       :`<div class="bover-card" data-bear style="--bear:url(${guide(P.failed?'think':'cheer')})"><h2>${P.failed?'완료!':'정답!'}</h2><p>${P.overNote||''}</p><button class="btn primary big" data-pnext>${P.pathBack?'오늘로':P.src==='rev'&&P.rev.i>=P.rev.q.length-1?'끝':'다음 문제'}${IC('next')}</button><button class="btn" data-phide>${IC('eye')}판 보기</button></div>`;
   } else ov.hidden=true;
   updateBack();
