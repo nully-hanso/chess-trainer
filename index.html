@@ -438,6 +438,8 @@
   .ch.on{box-shadow:0 0 0 3px var(--blue);background:#fff;color:var(--ink)}
   .rw-h b{margin-left:auto;font:400 15px var(--display);color:var(--muted)}
   .me-go{width:100%}
+  .star-rules{display:grid;gap:6px;margin:10px 0}.star-rules div{display:flex;align-items:center;gap:12px;background:var(--paper2);border-radius:var(--r-s);padding:8px 12px}.star-rules b{font:400 20px var(--display);color:var(--amber-d);flex:none;width:64px}
+  button.stars-n{border:0;cursor:pointer}
   .me{width:min(640px,100%)}
   .me h3{margin:18px 0 8px}
   .me-top{display:flex;align-items:center;gap:14px}
@@ -901,6 +903,20 @@
   <div class="sheet-head"><h2>기보 읽는 법</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <p class="lead">기보는 체스의 “받아쓰기”예요. 한 수를 <b>기물 글자 + 도착 칸</b>으로 적어요.</p>
   <div class="ntable" id="notationTable"></div>
+</div></div>
+
+<!-- 별 모으는 법 -->
+<div class="modal" id="starModal"><div class="sheet">
+  <div class="sheet-head"><h2>★ 별 모으는 법</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <p class="lead">별은 <b>퍼즐 탭의 ‘섞어 풀기’</b>에서 얻어요. 한 단계(10문제)를 다 풀면 별을 받아요.</p>
+  <div class="star-rules">
+    <div><b>★★★</b><span>10문제를 모두 한 번에 맞혔어요</span></div>
+    <div><b>★★☆</b><span>7문제 이상을 한 번에 맞혔어요</span></div>
+    <div><b>★☆☆</b><span>힌트를 쓰거나 틀렸어도 10문제를 다 풀었어요</span></div>
+  </div>
+  <p class="lead">별을 다 못 받은 단계는 다시 풀어서 별을 늘릴 수 있어요. 틀렸던 문제를 한 번에 맞히면 돼요. 유형별 표나 복습에서 맞힌 문제도 같이 세요.</p>
+  <p class="lead" id="starNow"></p>
+  <div class="actions"><button class="btn primary" id="starGo">퍼즐 풀러 가기<svg class="ic"><use href="#i-next"/></svg></button></div>
 </div></div>
 
 <!-- 내 기록: 등급·통계·기물 세트·배지·설정 -->
@@ -1762,12 +1778,15 @@ function renderPath(){
   if(nl) q.push(['les','lesson',`레슨: ${lesTitle(nl)}`,`${nl.steps.length}단계`]);
   const go={rev:reviewAll,mx:()=>{ fromPath=true; showTab('puzzle'); openStageOf('mx',mi); updateBack(); },les:()=>{ fromPath=true; showTab('lesson'); openLesson(nl); updateBack(); },play:()=>showTab('play')};
   const first=q[0]?q[0][0]:'play', firstTxt=q[0]?(q[0][0]==='rev'?'복습부터 하기':q[0][2]+(q[0][0]==='mx'?' 풀기':' 배우기')):'대국 두러 가기';
-  $('today').innerHTML=`<div class="today-h"><h2>오늘 할 일</h2><span class="stars-n" title="모은 별">★ ${stars}</span><span class="streak${sk?' on':''}"><span class="fl"></span>${sk?`${sk}일째`:'오늘 시작!'}</span></div>`+
+  $('today').innerHTML=`<div class="today-h"><h2>오늘 할 일</h2><button class="stars-n" id="starBtn" aria-label="별 ${stars}개, 모으는 법 보기">★ ${stars}</button><span class="streak${sk?' on':''}"><span class="fl"></span>${sk?`${sk}일째`:'오늘 시작!'}</span></div>`+
     q.map(([k,ic,t,sub])=>`<button class="quest" data-q="${k}"><span class="qi">${IC(ic==='history'?'history':'star')}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span><span class="go">›</span></button>`).join('')+
     `<div class="quest${nt>=goal?' ok':''}"><span class="qi">${IC(nt>=goal?'check':'star')}</span><span><b>새 진도 ${Math.min(nt,goal)}/${goal}</b><small>${nt>=goal?'오늘 목표 완료!':'레슨이나 퍼즐 단계를 끝내요'}</small></span><span class="qbar"><i style="--p:${Math.min(1,nt/goal)*100}%"></i></span></div>`+
     `<button class="btn primary big" id="pathGo">${esc(firstTxt)}${IC('next')}</button>`;
   $('today').querySelectorAll('[data-q]').forEach(b=>b.onclick=go[b.dataset.q]);
   $('pathGo').onclick=go[first];
+  $('starBtn').onclick=()=>{ const ns=PIECE_SETS.find(x=>x[2].st&&!setOpen(x,S));
+    $('starNow').innerHTML=`지금 별 <b>${stars}개</b>(최대 ${S.length*3}개)`+(ns?` · 별 ${ns[2].st-stars}개를 더 모으면 <b>${ns[1]}</b> 기물이 열려요.`:'');
+    $('starGo').onclick=()=>{ closeModal('starModal'); go[mst?'mx':'play'](); }; openModal('starModal'); };
   // 길잡이 곰이 지금 할 일을 말해 줘요
   const [pose,say]=pDue?['think','잊어버리기 전에 복습부터 해 볼까?']:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:mst?['point',`${mst.band+1}장 그림 <b>${CH_PIC[mst.band][1]}</b>${hasJong(CH_PIC[mst.band][1])?'을':'를'} 완성하면 <b>${PIECE_SETS.find(x=>x[2].ch===mst.band)[1]}</b> 기물이 열려!`]:['cheer','그림을 다 모았어! 이제 대국으로 실력을 뽐내 보자!'];
   $('coach').innerHTML=`<img src="${guide(pose)}" alt="" width="180" height="260"><p>${say}</p>`;
@@ -2077,7 +2096,7 @@ P.render=()=>{
       b.onclick=()=>{ closeModal('pStageSheet'); P.gate=true; openStage(i); }; box.appendChild(b); });
     if(P.scrollStage){ P.scrollStage=false; const cur=box.children[P.stg]; if(cur) box.scrollTop=Math.max(0,cur.offsetTop-box.offsetTop-50); }
     const prog=stageProg(st,done,sv);
-    $('pStageTtl').innerHTML=(st.basic?'입문 문제':`${st.label}단계`)+` · <span style="color:var(--ok)">${prog}/${st.items.length}</span>`+(st.basic?'':` <span class="muted">· 난이도 ${st.lo}~${st.hi}</span>`);
+    $('pStageTtl').innerHTML=(st.basic?'입문 문제':`${st.label}단계`)+` · <span style="color:var(--ok)">${prog}/${st.items.length}</span>`+(st.basic?'':` <span class="muted">· 난이도 ${st.lo}~${st.hi}</span>`)+(P.goal==='mx'?`<br><span class="muted" style="font-size:14px">별 <b style="color:var(--amber-d)">${starTxt(stageStars(st))}</b> · 10문제를 모두 한 번에 맞히면 ★★★</span>`:'');
     $('pDots').innerHTML=''; st.items.forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=i+1;
       const v=x.z?(sv[x.z.title]?1:0):done[x.lp.id]||0;
       b.className=(v===1?'solved ':v===2?'retry ':'')+(i===P.idx?'cur':''); b.title=v===2?'힌트나 다시 하기로 푼 문제':''; b.onclick=()=>loadItem(i); $('pDots').appendChild(b); });
@@ -2226,7 +2245,7 @@ function renderPuzzleList(){
   const due=dueList(), revOn=due.length>0, done=pzDone(), sv={}, sects=store.get('sects',{});
   // 길: 난이도 띠가 단원, 10문제 단계가 칸
   const L=stages('mx'), flat=L.map((st,i)=>{ const n=stageProg(st,done,sv), full=n>=st.items.length;
-    return {i,t:'p',name:`${st.label}단계`,pc:MX_BANDS[st.band][3],done:full,prog:n/st.items.length,kind:full?'완료':n?`${n}/${st.items.length}`:`난이도 ${st.lo}~${st.hi}`,tip:n?'이어하기':'시작!'}; });
+    return {i,t:'p',name:`${st.label}단계`,pc:MX_BANDS[st.band][3],done:full,prog:n/st.items.length,kind:full?starTxt(stageStars(st)):n?`${n}/${st.items.length}`:`난이도 ${st.lo}~${st.hi}`,tip:n?'이어하기':'시작!'}; });
   const cur=flat.findIndex(x=>!x.done), open=store.get('popen',{});
   const units=MX_BANDS.map(([nm],u)=>{ const base=u*MX_PER, arr=flat.slice(base,base+MX_PER), key='mx'+u;
     return unitHTML({u:key,label:`${u+1}장`,name:nm,arr,base,cur,isOpen:key in open?open[key]:(cur>=base&&cur<base+MX_PER)||(cur<0&&u===0),attr:x=>`data-mx="${x.i}"`}); }).join('');
