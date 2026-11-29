@@ -61,16 +61,26 @@ Google Flow(Nano Banana 2.1)에서 고른 시안 "iPad chess game UI mockup"을 
   - 틀린 뒤 완료: 생각하는 곰
   - 휴대폰에서 설명이 긴 카드는 판을 넘치지 않게 곰을 빼요.
 
-## 여정(길) 화면 — 길잡이 · 레슨 · 퍼즐
+## 오늘 화면
 
-- 세 탭 모두 같은 길을 써요(`unitHTML`).
+- 첫 탭 '오늘'은 그날 할 일과 모은 보상을 보여 줘요. 길은 없어요(배우기는 레슨 탭, 연습은 퍼즐 탭).
+- 왼쪽: 오늘 할 일(퍼즐 복습 · 다음 퍼즐 단계 · 다음 레슨 · 새 진도), 길잡이 곰
+- 오른쪽: 보상 카드 4장
+  - 그림 조각: 장마다 그림 한 장(3×2 조각). 섞어 풀기 한 단계를 끝내면 한 조각이 열려요. 다 열기 전에는 이름이 '???'
+  - 별: 단계마다 1~3개(모두 한 번에 3개, 7문제 이상 한 번에 2개, 다 풀면 1개)
+  - 기물 세트: 그림을 완성하면 같은 느낌의 세트가, 별을 모으면 사탕·우주 세트가 열려요
+  - 배지: 처음 맞힘, 장 통과, 별, 연속 일수 같은 기록. 못 받은 배지는 회색
+
+## 여정(길) 화면 — 레슨 · 퍼즐
+
+- 두 탭 모두 같은 길을 써요(`unitHTML`).
   - 단원 카드를 펼치면 칸들이 구불구불한 점선 길로 이어져요.
   - 지나온 길은 초록 선으로 칠해져요.
 - 칸 상태
   - 끝낸 칸: 초록
   - 지금 칸: 크게, 위에 "시작!" 말풍선
   - 아직 안 한 칸: 크림
-  - 잠긴 칸: 회색. 길잡이만 잠가요. 레슨·퍼즐 탭은 어느 칸이든 바로 눌러요.
+  - 잠그지 않아요. 어느 칸이든 바로 눌러요.
 - 퍼즐 탭의 길은 '섞어 풀기'예요. 난이도 띠(첫걸음·입문·초급·중급·도전)가 단원이고, 칸 하나가 여러 패턴이 섞인 10문제예요. 칸 둘레 고리가 푼 만큼 차요.
 - 퍼즐 유형별 연습은 길 아래 표예요. 줄은 패턴, 칸은 입문·1·2·3단계이고, 다 푼 칸은 초록 ✓.
 - 넓은 화면(700px 이상)은 2단이에요.
@@ -84,9 +94,12 @@ Google Flow(Nano Banana 2.1)에서 고른 시안 "iPad chess game UI mockup"을 
 |---|---|
 | `img/av/{lion,rabbit,bear,panda,fox,frog,tiger,penguin,unicorn,puppy,kitten,monkey}.png` | 프로필 얼굴 (이모지 대신). 순서는 `PROF_EMOJI`와 같아요 |
 | `img/ui/bear-{wave,point,cheer,think}.png` | 길잡이 곰. 인사 · 다음 칸 가리키기 · 목표 완료 · 복습 권하기 |
-| `img/ui/chest.png`, `chest-open.png` | 단원 끝 보물상자(닫힘 / 통과) |
-| `img/ui/flame.png` | 연속 일수 (안 했으면 회색) |
-| `img/ui/trophy.png`, `star.png`, `gift.png`, `medal.png`, `lock.png` | 아직 안 쓴 보상 그림 (배지·이벤트용으로 남겨 둠) |
+| `img/ui/flame.png` | 연속 일수 (안 했으면 회색), 연속 일수 배지 |
+| `img/ui/trophy.png`, `star.png`, `gift.png`, `medal.png`, `chest-open.png` | 배지 그림 |
+| `img/ui/pic-{kingdom,brick,train,chef,yi}.webp` | 장별 그림 조각 그림(3:2, 1050×700). 원본은 `design/flow/pic-*.webp` |
+| `pieces/{animal,candy,brick,train,space,chef,yi}/{w,b}{k,q,r,b,n,p}.webp` | 기물 세트(256px, 한 세트 안에서 같은 배율, 아래 맞춤). 원본 시트는 `design/flow/pieces-*.webp` |
+
+기물 세트 시트는 6칸×2줄(위: 밝은 편, 아래: 어두운 편, 왼쪽부터 킹·퀸·룩·비숍·나이트·폰)로 부탁하고 `tools/cut-sheet.py`로 `wk,wq,wr,wb,wn,wp,bk,bq,br,bb,bn,bp` 이름으로 오려요. 어두운 편은 피부색이 아니라 옷과 재료 색으로 구분해요.
 
 새 묶음 그림을 오릴 때:
 
