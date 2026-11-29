@@ -578,6 +578,15 @@
   .jr-side .sect.rev{margin-top:10px}
   .jr>.path{margin-top:12px}
   .jr .goals{margin-top:6px}
+  /* 유형별 연습 표: 줄은 패턴, 칸은 입문·1·2·3단계 */
+  .jr-h{font-family:var(--display);font-weight:400;font-size:20px;color:#33405B;margin:18px 4px 2px}
+  .ptrow{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:4px 10px}
+  .pti{width:26px;height:26px;background:var(--img) center/contain no-repeat}
+  .ptrow b{font-size:15px;line-height:1.2}
+  .ptcells{display:grid;grid-template-columns:repeat(4,50px);gap:6px}
+  .ptcells .stg{height:36px;font-size:13px}
+  .ptlh .ptcells span{text-align:center;font-size:12px;color:var(--muted);font-family:var(--display)}
+  @media (max-width:400px){ .ptcells{grid-template-columns:repeat(4,44px);gap:4px} .ptrow{gap:6px;padding:4px 6px} }
   @media (min-width:700px){
     .jr{display:grid;grid-template-columns:minmax(280px,360px) 1fr;column-gap:22px;align-items:start}
     .jr-side{position:sticky;top:12px}
@@ -713,8 +722,8 @@
   <section class="view" id="v-puzzle">
     <div id="pList" class="jr">
       <div class="jr-side">
-        <h2 class="pg-ttl">패턴 익히기</h2>
-        <p class="lead">길을 따라 패턴을 하나씩 익혀요. 동그라미 둘레가 다 차면 그 패턴을 끝낸 거예요.</p>
+        <h2 class="pg-ttl">퍼즐</h2>
+        <p class="lead">여러 패턴이 섞인 문제를 쉬운 단계부터 풀어요. 한 패턴만 연습하고 싶으면 아래 유형별 표에서 골라요.</p>
         <div class="pmini" id="pMini"></div>
         <div id="pSide"></div>
       </div>
@@ -1844,15 +1853,27 @@ const savePrefs=()=>store.set('pzprefs',{goal:P.goal,icat:P.icat,level:P.level,s
 
 // ----- 목표별 퍼즐: 1수 메이트 · 2수 메이트 · 기물 얻기 → 난이도 순 10문제씩 단계로 -----
 // 손으로 만든 설명 있는 문제가 각 목표의 '입문' 단계, 그다음부터 lichess 퍼즐을 쉬운 것부터 10개씩.
-const GOAL_NAME={m1:'1수 메이트',m2:'2수 메이트',mat:'기물 얻기'};
-const GOAL_TXT={m1:'상대 킹을 한 수 만에 체크메이트! 단계가 올라갈수록 어려워져요.',
+const GOAL_NAME={m1:'1수 메이트',m2:'2수 메이트',mat:'기물 얻기',mx:'섞어 풀기'};
+const GOAL_TXT={mx:'여러 패턴이 섞여 나와요. 어떤 패턴인지는 풀고 나서 알려 줘요. 단계가 올라갈수록 어려워져요.',m1:'상대 킹을 한 수 만에 체크메이트! 단계가 올라갈수록 어려워져요.',
   m2:'두 수 만에 체크메이트. 내 수 → 상대 응수 → 마무리, 세 수를 미리 읽어요.',
   mat:'교환이 다 끝났을 때 기물 점수를 더 많이 얻는 수를 찾아요. (폰1 · 나이트3 · 비숍3 · 룩5 · 퀸9)'};
 const GOAL_CATS={m1:['mate1'],m2:['mate2'],mat:['hanging','fork','pin','skewer','disc']};
 const GOAL_BASIC={m1:'m1',m2:'m2',mat:'tac'};
 const TACS=[['all','모든 기술'],['hanging','공짜 기물'],['fork','포크'],['pin','핀'],['skewer','스큐어'],['disc','디스커버드 어택']];
 const STAGE_N=10, _stc={};
+// 섞어 풀기: 모든 패턴을 섞어서 난이도 띠마다 10문제씩 6단계. 한 단계 안에서는 같은 패턴이 겹치지 않아요
+const MX_BANDS=[['첫걸음',0,800,'wp'],['입문',800,1000,'wn'],['초급',1000,1200,'wb'],['중급',1200,1400,'wr'],['도전',1400,9999,'wq']], MX_PER=6;
+function mxStages(){
+  return MX_BANDS.flatMap(([,lo,hi],u)=>{
+    const by={}; LPT.filter(p=>p.rating>=lo&&p.rating<hi).sort((a,b)=>a.rating-b.rating||(a.id<b.id?-1:1)).forEach(p=>(by[p.cat]=by[p.cat]||[]).push(p));
+    const lists=Object.values(by), q=[], N=STAGE_N*MX_PER;
+    while(q.length<N&&lists.some(l=>l.length)) for(const l of lists) if(l.length&&q.length<N) q.push(l.shift());
+    const out=[]; for(let i=0;i<q.length;i+=STAGE_N){ const it=q.slice(i,i+STAGE_N), r=it.map(p=>p.rating); out.push({label:`${u+1}-${out.length+1}`,band:u,lo:Math.min(...r),hi:Math.max(...r),items:it.map(lp=>({lp}))}); }
+    return out;
+  });
+}
 function stages(g){
+  if(g==='mx') return _stc.mx||(_stc.mx=mxStages());
   const key=g+'|'+P.tac; if(_stc[key]) return _stc[key];
   const out=[];
   if(isPt(g)){
@@ -1901,7 +1922,7 @@ function toZ(lp,review){
 function loadZ(z){
   clearTimeout(P.timer); P.z=z;
   const s0=parseFEN(z.fen), side=z.pre?other(s0.turn):s0.turn;
-  Object.assign(P,{s:s0,side,flip:side==='b',left:z.n||0,li:0,sel:-1,last:null,hint:null,hintLv:0,busy:!!z.pre,done:false,tone:'',failed:false,delta:null,t0:Date.now(),showGoal:false,played:[],mat:null,s0:s0,alt:''});
+  Object.assign(P,{s:s0,side,flip:side==='b',left:z.n||0,li:0,sel:-1,last:null,hint:null,hintLv:0,busy:!!z.pre,done:false,tone:'',failed:false,delta:null,t0:Date.now(),wrongs:0,showGoal:false,played:[],mat:null,s0:s0,alt:''});
   P.msg=z.pre?'상대가 둡니다…':(z.type==='mate'?'메이트할 수 있는 수를 찾아보세요. 체크 → 잡기 → 위협 순으로 후보를 살펴봐요.':'후보 수를 찾아보세요.');
   P.stage={s:P.s,last:null}; P.render();
   if(z.pre) P.timer=setTimeout(()=>{
@@ -2038,8 +2059,8 @@ P.render=()=>{
       const v=x.z?(sv[x.z.title]?1:0):done[x.lp.id]||0;
       b.className=(v===1?'solved ':v===2?'retry ':'')+(i===P.idx?'cur':''); b.title=v===2?'힌트나 다시 하기로 푼 문제':''; b.onclick=()=>loadItem(i); $('pDots').appendChild(b); });
     if(z.lp){
-      $('pTitle').textContent=isPt(P.goal)?`${PT[ptKey(P.goal)][0]} ${st.basic?'입문':st.label+'단계'} · ${P.idx+1}번`:`${GOAL_NAME[P.goal]} ${st.label}단계 · ${P.idx+1}번`+(P.goal==='mat'&&P.done?` · ${LPZ_NAME[z.lp.cat]}`:'');
-      $('pGoal').textContent=z.type==='mate'?`${z.n}수 만에 체크메이트하세요.`+(z.n>1?' 상대의 응수는 자동으로 둬요.':''):isPt(P.goal)?ptGoal(ptKey(P.goal)):GOAL_TXT.mat;
+      $('pTitle').textContent=isPt(P.goal)?`${PT[ptKey(P.goal)][0]} ${st.basic?'입문':st.label+'단계'} · ${P.idx+1}번`:`${GOAL_NAME[P.goal]} ${st.label}단계 · ${P.idx+1}번`+(P.goal==='mx'?` · ${P.done?pzCatName(z.lp):'어떤 패턴일까요?'}`:P.goal==='mat'&&P.done?` · ${LPZ_NAME[z.lp.cat]}`:'');
+      $('pGoal').textContent=z.type==='mate'?`${z.n}수 만에 체크메이트하세요.`+(z.n>1?' 상대의 응수는 자동으로 둬요.':''):isPt(P.goal)?ptGoal(ptKey(P.goal)):P.goal==='mx'?'가장 좋은 수를 찾으세요. 어떤 패턴인지는 풀고 나서 알려 줘요.':GOAL_TXT.mat;
       $('pLink').innerHTML=P.done?`<a href="https://lichess.org/training/${z.lp.id}" target="_blank" rel="noopener">lichess에서 이 퍼즐 보기 </a> · 퍼즐 출처: lichess.org (CC0)`:'';
     } else {
       $('pTitle').textContent=z.title;
@@ -2060,7 +2081,7 @@ P.render=()=>{
       :P.over.kind==='start'&&P.src==='rev'
       ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-think.png)"><h2>${P.rev.title} ${P.rev.q.length}문제</h2><p>${P.rev.sub}</p><button class="btn primary big" data-pstart>${IC('play')}시작</button></div>`
       :P.over.kind==='start'
-      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-point.png)"><h2>${$('pTitle').textContent}</h2><p>${(z.type==='mate'?`${z.n}수 만에 체크메이트하기`:isPt(P.goal)?ptGoal(ptKey(P.goal)):'기물 점수를 더 많이 얻는 수 찾기')} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
+      ?`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-point.png)"><h2>${$('pTitle').textContent}</h2><p>${(z.type==='mate'?`${z.n}수 만에 체크메이트하기`:isPt(P.goal)?ptGoal(ptKey(P.goal)):P.goal==='mx'?'가장 좋은 수 찾기':'기물 점수를 더 많이 얻는 수 찾기')} · ${P.side==='w'?'백':'흑'} 차례</p>${ptIntroCard()}<button class="btn primary big" data-pstart>${IC('play')}문제 시작</button></div>`
       :`<div class="bover-card" data-bear style="--bear:url(img/ui/bear-${P.failed?'think':'cheer'}.png)"><h2>${P.failed?'완료!':'정답!'}</h2><p>${P.overNote||''}</p><button class="btn primary big" data-pnext>${P.pathBack?'길로 가기':P.src==='rev'&&P.rev.i>=P.rev.q.length-1?'끝':'다음 문제'}${IC('next')}</button><button class="btn" data-phide>${IC('eye')}판 보기</button></div>`;
   } else ov.hidden=true;
   updateBack();
@@ -2089,6 +2110,7 @@ function puzzleMove(m){
   else if(z.line[P.li]===u){ ok=true; P.li++; if(P.li>=z.line.length) finished=true; else { reply=findMove(s2,z.line[P.li]); P.li++; } }
   P.hint=null; P.hintLv=0;
   if(!ok){
+    P.wrongs++;
     let why='그 수보다 더 좋은 수가 있어요.';
     if(isStalemate(s2)) why='앗, 스테일메이트! 상대가 둘 곳이 없으면 무승부예요.';
     else if(inCheck(s2,s2.turn)) why='체크는 맞지만 상대가 피할 방법이 있어요.';
@@ -2109,8 +2131,8 @@ function puzzleMove(m){
       const mat=!mate&&r.net<=0?' '+materialText(r):'';
       if(P.src==='stage'){
         const st=stages(P.goal)[P.stg], n=stageProg(st,pzDone(),store.get('solved',{})), full=n>=st.items.length;
-        P.overNote=`${stName(st)} ${n}/${st.items.length}`+(full?` · ${stName(st)} 완료!`:'');
-        P.msg=(P.failed?'완료! 다음엔 한 번에 풀어 봐요. ':'정답! ')+(isPt(P.goal)?`이게 바로 ${PT[ptKey(P.goal)][0]}! `:'')+`수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+` · ${stName(st)} ${n}/${st.items.length}`+(full?` ${stName(st)} 완료!`:'');
+        P.overNote=(P.goal==='mx'?`이건 ${pzCatName(z.lp)}${hasJong(pzCatName(z.lp))?'이었':'였'}어요! · `:'')+`${stName(st)} ${n}/${st.items.length}`+(full?` · ${stName(st)} 완료!`:'');
+        P.msg=(P.failed?'완료! 다음엔 한 번에 풀어 봐요. ':'정답! ')+(isPt(P.goal)?`이게 바로 ${PT[ptKey(P.goal)][0]}! `:P.goal==='mx'?`이건 ${pzCatName(z.lp)}! `:'')+`수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+` · ${stName(st)} ${n}/${st.items.length}`+(full?` ${stName(st)} 완료!`:'');
         if(full&&!P.failed) celebrate(40);
         if(full&&isPt(P.goal)&&st.basic){ pathMark('p:'+ptKey(P.goal)); if(fromPath){ P.pathBack=true; P.overNote+=' · 길에서 다음 칸으로 가요'; } }
       } else if(P.src==='rev'){
@@ -2164,7 +2186,6 @@ function ptIntroCard(){ // 입문 문제를 시작할 때는 패턴 설명을 �
   if(!isPt(P.goal)) return ''; const st=stages(P.goal)[P.stg]; if(!st||!st.basic) return '';
   return `<p class="pt-tip">${PT[ptKey(P.goal)][3]}</p>`;
 }
-function ptProg(k){ const done=pzDone(), pool=LPT.filter(p=>p.cat===k); return [pool.filter(p=>done[p.id]).length,pool.length]; }
 function sectHTML(key,title,n,tot,sub,items,open){
   return `<details class="sect" data-sect="${key}"${open?' open':''}><summary>${title}<span class="prog${n>=tot?' full':''}"><i style="--p:${tot?n/tot*100:0}%"></i>${n}/${tot}</span></summary>${sub?`<p class="sub">${sub}</p>`:''}<div class="items">${items}</div></details>`;
 }
@@ -2177,25 +2198,33 @@ function bindSects(box){
 }
 // 항목 한 줄: 그림, 이름, 진행(meta), 다음 할 것이면 설명과 "시작" 버튼 모양
 const itemHTML=({attr,pc,t,small,meta,full,next,go})=>`<button class="item${full?' full':''}${next?' next':''}" ${attr}><span class="ico" style="--img:url(pieces/${pc}.svg)"></span><span class="t"><b>${t}</b>${next&&small?`<small>${small}</small>`:''}<span class="meta">${meta}</span></span>${next?`<span class="go">${go} ›</span>`:''}</button>`;
-// 패턴 하나의 단계별 진행: 끝낸 단계 수 / 전체 단계 수(입문, 1, 2, 3)
-function ptStages(k){ const done=pzDone(), L=stages('pt:'+k); return {all:L.filter(st=>st.items.every(x=>done[x.lp.id])).length,tot:L.length}; }
+function openStageOf(g,i){ showPuzzlePlay(); P.gate=true; P.goal=g; P.src='stage'; savePrefs(); openStage(i); }
 function renderPuzzleList(){
-  const due=dueList(), revOn=due.length>0;
-  const flat=PT_SECS.flatMap(([sec])=>Object.keys(PT).filter(k=>PT[k][1]===sec)).map(k=>{ const dt=ptStages(k), full=dt.all>=dt.tot;
-    return {k,t:'p',name:PT[k][0],pc:PT[k][4],done:full,prog:dt.all/dt.tot,kind:full?'완료':dt.all?`${dt.all}/${dt.tot}단계`:PT[k][2],tip:ptProg(k)[0]?'이어하기':'시작!'}; });
-  const cur=flat.findIndex(x=>!x.done), open=store.get('popen',{}); let k=0;
-  const units=PT_SECS.map(([sec,t],u)=>{
-    const arr=flat.filter(x=>PT[x.k][1]===sec), base=k; k+=arr.length;
-    return unitHTML({u:sec,label:`${u+1}장`,name:t,arr,base,cur,lockAhead:false,isOpen:sec in open?open[sec]:(cur>=base&&cur<k)||(cur<0&&u===0),attr:x=>`data-goal="pt:${x.k}"`});
-  }).join('');
-  // 문제 모음(1수·2수 메이트, 기물 얻기, 섞어서)은 길 아래 카드로
+  const due=dueList(), revOn=due.length>0, done=pzDone(), sv={}, sects=store.get('sects',{});
+  // 길: 난이도 띠가 단원, 10문제 단계가 칸
+  const L=stages('mx'), flat=L.map((st,i)=>{ const n=stageProg(st,done,sv), full=n>=st.items.length;
+    return {i,t:'p',name:`${st.label}단계`,pc:MX_BANDS[st.band][3],done:full,prog:n/st.items.length,kind:full?'완료':n?`${n}/${st.items.length}`:`난이도 ${st.lo}~${st.hi}`,tip:n?'이어하기':'시작!'}; });
+  const cur=flat.findIndex(x=>!x.done), open=store.get('popen',{});
+  const units=MX_BANDS.map(([nm],u)=>{ const base=u*MX_PER, arr=flat.slice(base,base+MX_PER), key='mx'+u;
+    return unitHTML({u:key,label:`${u+1}장`,name:nm,arr,base,cur,lockAhead:false,isOpen:key in open?open[key]:(cur>=base&&cur<base+MX_PER)||(cur<0&&u===0),attr:x=>`data-mx="${x.i}"`}); }).join('');
+  // 유형별 연습: 묶음마다 표(줄=패턴, 칸=단계)
+  const table=PT_SECS.map(([sec,t])=>{ let n=0,tot=0;
+    const rows=Object.keys(PT).filter(k=>PT[k][1]===sec).map(k=>{ const S=stages('pt:'+k);
+      const cells=S.map((st,i)=>{ const c=stageProg(st,done,sv), full=c>=st.items.length; tot++; if(full) n++;
+        return `<button class="stg${full?' full':''}" data-pt="${k}" data-i="${i}" aria-label="${esc(PT[k][0])} ${stName(st)} ${c}/${st.items.length}">${full?'✓':`${c}/${st.items.length}`}<i style="width:${c/st.items.length*100}%"></i></button>`; }).join('');
+      return `<div class="ptrow"><span class="pti" style="--img:url(pieces/${PT[k][4]}.svg)"></span><b>${PT[k][0]}</b><div class="ptcells">${cells}</div></div>`; }).join('');
+    const head=`<div class="ptrow ptlh"><span></span><span></span><div class="ptcells"><span>입문</span><span>1단계</span><span>2단계</span><span>3단계</span></div></div>`;
+    return sectHTML('pt-'+sec,t,n,tot,'',head+rows,sects['pt-'+sec]===true); }).join('');
+  // 문제 모음(1수·2수 메이트, 기물 얻기, 무한 섞어서)
   const goals=GOAL_CARDS.map(([g,t,d,pc])=>{
     if(g==='mix') return itemHTML({attr:`data-goal="${g}"`,pc,t,meta:d});
     const [n,tot]=goalProg(g); return itemHTML({attr:`data-goal="${g}"`,pc,t,meta:`${n}/${tot}문제`,full:n>=tot});
   }).join('');
   let gn=0,gt=0; ['m1','m2','mat'].forEach(g=>{ const [a,b]=goalProg(g); gn+=a; gt+=b; });
   const box=$('pPatterns');
-  box.innerHTML=units+`<div class="sects goals">${sectHTML('pz-goals','문제 모음',gn,gt,'종류별로 쉬운 문제부터, 또는 섞어서 풀어요.',goals,store.get('sects',{})['pz-goals']===true)}</div>`;
+  box.innerHTML=units+`<h3 class="jr-h">유형별 연습</h3><div class="sects goals">${table}${sectHTML('pz-goals','문제 모음',gn,gt,'종류별로 쉬운 문제부터, 또는 끝없이 섞어서 풀어요.',goals,sects['pz-goals']===true)}</div>`;
+  box.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>openStageOf('mx',+b.dataset.mx));
+  box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>openStageOf('pt:'+b.dataset.pt,+b.dataset.i));
   box.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>setGoal(b.dataset.goal));
   bindUnits(box,'popen'); bindSects(box.querySelector('.goals'));
   // 옆: 복습 카드와 길잡이 곰
@@ -2203,7 +2232,7 @@ function renderPuzzleList(){
   let side='';
   if(revOn){ const names=[...new Set(due.map(pzCatName))];
     side=`<div class="sect rev">${itemHTML({attr:'data-rev',pc:'wk',t:`오늘의 복습 ${Math.min(REV_N,due.length)}문제`,small:names.slice(0,3).join(' · ')+(names.length>3?` 외 ${names.length-3}개`:''),meta:due.length>REV_N?`복습할 문제 모두 ${due.length}개`:'잊기 전에 한 번 더',next:true,go:'복습'})}</div>`; }
-  side+=revOn?coachHTML('think','전에 푼 패턴, 아직 기억나? 복습부터 해 보자!'):c?coachHTML('point',`다음 패턴은 <b>${esc(c.name)}</b>! ${esc(PT[c.k][2])}.`):coachHTML('cheer','패턴을 모두 익혔어! 문제 모음에서 실력을 뽐내 봐!');
+  side+=revOn?coachHTML('think','전에 푼 문제, 아직 기억나? 복습부터 해 보자!'):c?coachHTML('point',`다음은 <b>${c.name}</b>! 어떤 패턴이 나올지 맞혀 봐.`):coachHTML('cheer','모든 단계를 끝냈어! 유형별 표에서 남은 칸을 채워 봐!');
   $('pSide').innerHTML=side;
   const rb=$('pSide').querySelector('[data-rev]'); if(rb) rb.onclick=startReview;
   const {rating}=infStats(), nd=revOn?'':nextDueTxt(); $('pMini').innerHTML=`내 퍼즐 점수 <b>${rating}</b>`+(nd?` · 다음 복습 <b>${nd}</b>`:'');
@@ -2222,15 +2251,15 @@ $('pOver').addEventListener('click',e=>{
 $('pStageBtn').onclick=()=>{ $('pStageSheet').querySelector('h2').textContent=P.src==='inf'?'테마·난이도 정하기':'진도 정하기'; openModal('pStageSheet'); };
 
 $('pHint').onclick=puzzleHint;
-// 힌트는 3분 동안 스스로 생각해 본 다음에: 퍼즐·레슨 단계·오프닝 연습은 시작부터, 대국은 마지막 수부터 세요
-const HINT_WAIT=180e3;
+// 힌트는 3분 동안 스스로 생각해 보거나 5번 틀린 다음에: 퍼즐·레슨 단계·오프닝 연습은 시작부터, 대국은 마지막 수부터 세요
+const HINT_WAIT=180e3, HINT_WRONG=5;
 setInterval(()=>{
-  for(const [id,t0] of [['pHint',P.t0],['lHint',L.t0],['oHint',O.t0],['gHint',G.t0]]){
-    const b=$(id), left=t0?HINT_WAIT-(Date.now()-t0):0;
+  for(const [id,t0,w] of [['pHint',P.t0,P.wrongs],['lHint',L.t0,L.fails],['oHint',O.t0,O.mistakes],['gHint',G.t0,0]]){
+    const b=$(id), left=t0&&!(w>=HINT_WRONG)?HINT_WAIT-(Date.now()-t0):0;
     if(left>0){ const s=Math.ceil(left/1000); b.dataset.wait=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; } else delete b.dataset.wait;
   }
 },1000);
-document.addEventListener('click',e=>{ if(e.target.closest('.btn[data-wait]')){ e.stopImmediatePropagation(); e.preventDefault(); toast('힌트는 3분 동안 스스로 생각해 본 다음에 쓸 수 있어요.'); } },true);
+document.addEventListener('click',e=>{ if(e.target.closest('.btn[data-wait]')){ e.stopImmediatePropagation(); e.preventDefault(); toast('힌트는 3분 동안 스스로 생각해 보거나, 5번 틀린 다음에 쓸 수 있어요.'); } },true);
 $('pGoalBtn').onclick=()=>{ P.showGoal=!P.showGoal; P.render(); };
 $('pReset').onclick=()=>loadZ(P.z);
 $('pNext').onclick=()=>{
