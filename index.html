@@ -414,7 +414,6 @@
   .pn.ev.cur{background:var(--amber);color:#fff;box-shadow:0 5px 0 var(--amber-d),0 0 0 7px var(--card),0 0 0 11px var(--amber2)}
   .pn.ev.done{background:var(--amber-d);color:#fff;box-shadow:0 5px 0 #9a6312}
   .pn.ev.lock{background:var(--paper2);color:#b3aa95;box-shadow:0 5px 0 #cfc8b3}
-  .pn .due{position:absolute;top:-4px;right:-10px;font:800 11px/1 system-ui;color:#fff;background:var(--amber-d);border-radius:99px;padding:4px 6px;box-shadow:0 0 0 2px var(--card)}
   .pn-lbl{margin-top:9px;text-align:center;font-weight:800;font-size:14px;line-height:1.25;color:var(--ink)}
   .pn-lbl small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
   .pn-row.lock .pn-lbl{color:var(--muted)}
@@ -1394,7 +1393,7 @@ const LPZ_RAW="mate1|0FxWD|2r2rk1/pp1b1pp1/5q1p/3pp3/1Pn5/P2QPP2/1PB1N1PP/2R2RK1
 // ================= UI =================
 // ----- 사용자 프로필: 사람마다 진도를 따로 저장 -----
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DATA_KEYS=['lrec','path','pathprefs','pathopen','lopen','popen','streak','road','solved','openings','lessons','pzprefs','pzrec','prating','pzstats','grating','gstats','ggame','gprefs','gsaves','pzdone','ghist','stories'];
+const DATA_KEYS=['path','pathprefs','pathopen','lopen','popen','streak','road','solved','openings','lessons','pzprefs','pzrec','prating','pzstats','grating','gstats','ggame','gprefs','gsaves','pzdone','ghist','stories'];
 const PROF_EMOJI=['🦁','🐰','🐻','🐼','🦊','🐸','🐯','🐧','🦄','🐶','🐱','🐵'];
 const AV_IMG=Object.fromEntries(PROF_EMOJI.map((e,i)=>[e,'img/av/'+['lion','rabbit','bear','panda','fox','frog','tiger','penguin','unicorn','puppy','kitten','monkey'][i]+'.png']));
 const avHTML=(e,cls='av')=>AV_IMG[e]?`<span class="${cls} img" style="--img:url(${AV_IMG[e]})" role="img" aria-label="${e}"></span>`:`<span class="${cls}">${esc(e||'')}</span>`;
@@ -1667,39 +1666,18 @@ function pathMark(id){ const pa=store.get('path',{}); pa.log=pa.log||{}; if(!pa.
 const newToday=()=>{ const lg=store.get('path',{}).log||{}, d0=dayStart(); return Object.keys(lg).filter(k=>k[0]!=='c'&&lg[k]>=d0).length; };
 const dailyGoal=()=>store.get('pathprefs',{daily:2}).daily;
 
-// 레슨 복습(간격 반복): 끝낸 다음 날 → 3일 → 8일 → 3주 … 틀리면 다음 날 다시
-const LREV_N=5;
-function lessonDue(){
-  const r=store.get('lrec',{}), done=store.get('lessons',{}), now=Date.now(); let ch=false;
-  for(const id in done) if(done[id]&&!r[id]&&LESSONS.some(x=>x.id===id)){ r[id]={iv:1,n:0,due:dayStart()+DAY}; ch=true; } // 예전에 끝낸 레슨도 복습에 넣어요
-  if(ch) store.set('lrec',r);
-  return Object.keys(r).filter(id=>r[id].due<=now&&LESSONS.some(x=>x.id===id)).sort((a,b)=>r[a].due-r[b].due);
-}
-function lessonSched(id,ok){ const r=store.get('lrec',{}), x=r[id]||{iv:1,n:0};
-  x.n++; x.iv=ok?Math.min(120,Math.max(3,Math.round(x.iv*2.6))):1; x.due=dayStart()+x.iv*DAY; r[id]=x; store.set('lrec',r); return x.iv; }
-const pickStep=(les,n)=>les.steps[les.steps.length-1-((n||0)%les.steps.length)]; // 복습할 때마다 다른 단계(마지막 단계부터)
-// 레슨 단계 몇 개를 이어서 푸는 묶음(복습·체크포인트)
+// 레슨 단계 몇 개를 이어서 푸는 묶음(보물상자 체크포인트)
 function startLessonSet(o){
-  const les={id:'__set',rev:true,title:o.title,intro:o.sub,steps:o.items.map(x=>x.step),src:o.items.map(x=>x.les),res:o.items.map(()=>0),sched:o.sched,onDone:o.onDone};
+  const les={id:'__set',rev:true,title:o.title,intro:o.sub,steps:o.items.map(x=>x.step),src:o.items.map(x=>x.les),res:o.items.map(()=>0),onDone:o.onDone};
   showTab('lesson'); openLesson(les); updateBack();
 }
-function lessonReview(after){
-  const r=store.get('lrec',{}), ids=lessonDue().slice(0,LREV_N); if(!ids.length) return after&&after();
-  startLessonSet({title:'레슨 복습',sub:'전에 배운 레슨을 한 번 더 해 봐요.',sched:true,
-    items:ids.map(id=>{ const les=LESSONS.find(x=>x.id===id); return {les,step:pickStep(les,r[id].n)}; }),
-    onDone:()=>{ markActive(); after?after():(fromPath?backToPath():$('lBack').click()); }});
-}
-// 오늘의 복습: 레슨 먼저, 그다음 퍼즐
-function reviewAll(){
-  fromPath=true;
-  const puzzles=()=>{ if(dueList().length){ showTab('puzzle'); startReview(); updateBack(); } else backToPath(); };
-  if(lessonDue().length) lessonReview(puzzles); else puzzles();
-}
+// 오늘의 복습: 퍼즐만(레슨은 복습하지 않아요)
+function reviewAll(){ fromPath=true; showTab('puzzle'); startReview(); updateBack(); }
 
 function nodeInfo(id){
   const [t,k]=id.split(':');
-  if(t==='l'){ const les=LESSONS.find(x=>x.id===k), r=store.get('lrec',{})[k];
-    return {id,t,name:lesTitle(les),kind:'레슨',pc:LES_PC[k]||'wp',done:!!store.get('lessons',{})[k],due:!!(r&&r.due<=Date.now())}; }
+  if(t==='l'){ const les=LESSONS.find(x=>x.id===k);
+    return {id,t,name:lesTitle(les),kind:'레슨',pc:LES_PC[k]||'wp',done:!!store.get('lessons',{})[k]}; }
   if(t==='p'){ const st=stages('pt:'+k)[0], done=pzDone();
     return {id,t,name:PT[k][0],kind:'퍼즐',pc:PT[k][4],done:st.items.every(x=>done[x.lp.id])}; }
   if(t==='o'){ const op=OPENINGS.find(x=>x.id===k); return {id,t,name:op.name,kind:'오프닝',pc:OP_PC[k]||'wn',done:!!store.get('openings',{})[k]}; }
@@ -1745,7 +1723,7 @@ function unitHTML({u,label,name,arr,base,cur,lockAhead,isOpen,attr}){
     const icon=x.t==='c'?`<span class="pimg" style="--img:url(img/ui/${x.done?'chest-open':'chest'}.png)"></span>`:`<span class="pi" style="--img:url(pieces/${st==='lock'||st===''?x.pc:x.pc.replace(/^b/,'w')}.svg)"></span>`;
     const ring=!x.done&&x.prog>0;
     return `<div class="pn-row ${st}" style="--x:${PATH_X[gi%8]}px">${st==='cur'?`<span class="pn-tip">${x.tip||(x.t==='c'?'열어 봐요!':'시작!')}</span>`:''}`+
-      `<button class="pn ${st}${x.t==='c'?' ev':''}${ring?' ring':''}"${ring?` style="--p:${Math.round(x.prog*100)}"`:''} ${attr(x)} aria-label="${esc(x.name)} ${x.done?'끝냄':st==='lock'?'잠김':''}">${icon}${x.done&&x.due?'<span class="due">복습</span>':''}</button>`+
+      `<button class="pn ${st}${x.t==='c'?' ev':''}${ring?' ring':''}"${ring?` style="--p:${Math.round(x.prog*100)}"`:''} ${attr(x)} aria-label="${esc(x.name)} ${x.done?'끝냄':st==='lock'?'잠김':''}">${icon}</button>`+
       `<span class="pn-lbl">${esc(x.name)}<small>${x.kind}</small></span></div>`; }).join('');
   return `<details class="unit${pass?' pass':lock?' lock':''}" data-u="${u}"${isOpen?' open':''}><summary><span class="un">${label}</span><b>${esc(name)}</b><span class="prog${pass?' full':''}"><i style="--p:${n/arr.length*100}%"></i>${pass?'통과':`${n}/${arr.length}`}</span></summary><div class="trail"><svg aria-hidden="true"></svg>${rows}</div></details>`;
 }
@@ -1757,21 +1735,21 @@ function bindUnits(box,key){
 const coachHTML=(pose,say)=>`<div class="coach"><img src="img/ui/bear-${pose}.png" alt="" width="170" height="245"><p>${say}</p></div>`;
 function renderPath(){
   const nodes=pathNodes().map(nodeInfo), cur=nodes.findIndex(n=>!n.done);
-  const lDue=lessonDue().length, pDue=dueList().length, goal=dailyGoal(), nt=newToday(), sk=streakN();
+  const pDue=dueList().length, goal=dailyGoal(), nt=newToday(), sk=streakN();
   // 오늘 할 일
-  const revTxt=[lDue?`레슨 ${Math.min(LREV_N,lDue)}개`:'',pDue?`퍼즐 ${Math.min(REV_N,pDue)}문제`:''].filter(Boolean).join(' · ');
+  const revTxt=pDue?`퍼즐 ${Math.min(REV_N,pDue)}문제`:'';
   const curN=nodes[cur];
   let go, goTxt;
-  if(lDue||pDue){ go=reviewAll; goTxt='복습부터 하기'; }
+  if(pDue){ go=reviewAll; goTxt='복습부터 하기'; }
   else if(curN){ go=()=>openNode(curN.id); goTxt=curN.t==='c'?'보물상자 열기':`${curN.name} ${curN.t==='p'?'퍼즐 풀기':'배우러 가기'}`; if(nt>=goal&&curN.t!=='c') goTxt='한 칸 더: '+goTxt; }
   else { go=()=>showTab('play'); goTxt='대국 두러 가기'; }
   $('today').innerHTML=`<div class="today-h"><h2>오늘 할 일</h2><span class="streak${sk?' on':''}"><span class="fl"></span>${sk?`${sk}일째`:'오늘 시작!'}</span></div>`+
-    `<div class="quest${lDue||pDue?'':' ok'}"><span class="qi">${IC(lDue||pDue?'history':'check')}</span><span><b>${lDue||pDue?'복습':'복습 끝'}</b><small>${revTxt||'잊어버릴 때쯤 다시 나와요'}</small></span></div>`+
+    `<div class="quest${pDue?'':' ok'}"><span class="qi">${IC(pDue?'history':'check')}</span><span><b>${pDue?'퍼즐 복습':'복습 끝'}</b><small>${revTxt||'잊어버릴 때쯤 다시 나와요'}</small></span></div>`+
     `<div class="quest${nt>=goal?' ok':''}"><span class="qi">${IC(nt>=goal?'check':'star')}</span><span><b>새 진도 ${Math.min(nt,goal)}/${goal}</b><small>${nt>=goal?'오늘 목표 완료!':'길에서 새 칸을 지나가요'}</small></span><span class="qbar"><i style="--p:${Math.min(1,nt/goal)*100}%"></i></span></div>`+
     `<button class="btn primary big" id="pathGo">${esc(goTxt)}${IC('next')}</button>`;
   $('pathGo').onclick=go;
   // 길잡이 곰이 지금 할 일을 말해 줘요
-  const [pose,say]=lDue||pDue?['think','잊어버리기 전에 복습부터 해 볼까?']:!curN?['cheer','길을 다 지나왔어! 이제 대국으로 실력을 뽐내 보자!']:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:curN.t==='c'?['point','단원 끝 보물상자야! 열어 보자!']:nt?['point',`좋아! ${goal-nt}칸만 더 가 보자.`]:['wave',`안녕! 오늘은 ${esc(curN.name)}부터 시작해 볼까?`];
+  const [pose,say]=pDue?['think','잊어버리기 전에 복습부터 해 볼까?']:!curN?['cheer','길을 다 지나왔어! 이제 대국으로 실력을 뽐내 보자!']:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:curN.t==='c'?['point','단원 끝 보물상자야! 열어 보자!']:nt?['point',`좋아! ${goal-nt}칸만 더 가 보자.`]:['wave',`안녕! 오늘은 ${esc(curN.name)}부터 시작해 볼까?`];
   $('coach').innerHTML=`<img src="img/ui/bear-${pose}.png" alt="" width="180" height="260"><p>${say}</p>`;
   // 길
   const open=store.get('pathopen',{}); let k=0;
@@ -2365,9 +2343,9 @@ document.addEventListener('keydown',e=>{
 // ---------- lessons ----------
 const L={sel:-1,hint:null,busy:false,done:false};
 function renderLessonList(){
-  const done=store.get('lessons',{}), lr=store.get('lrec',{}), now=Date.now();
+  const done=store.get('lessons',{});
   const flat=LESSON_GROUPS.flatMap(([g])=>LESSONS.filter(x=>x.g===g)).map(les=>({les,t:'l',name:lesTitle(les),pc:LES_PC[les.id]||'wp',
-    done:!!done[les.id],kind:done[les.id]?'완료':les.steps.length+'단계',due:!!(lr[les.id]&&lr[les.id].due<=now)}));
+    done:!!done[les.id],kind:done[les.id]?'완료':les.steps.length+'단계'}));
   const cur=flat.findIndex(x=>!x.done), open=store.get('lopen',{}); let k=0;
   $('lList').innerHTML=LESSON_GROUPS.map(([g,name],u)=>{
     const arr=flat.filter(x=>x.les.g===g), base=k; k+=arr.length;
@@ -2375,11 +2353,9 @@ function renderLessonList(){
   }).join('');
   $('lList').querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>openLesson(LESSONS.find(x=>x.id===b.dataset.les)));
   bindUnits($('lList'),'lopen');
-  // 옆: 레슨 복습 카드와 길잡이 곰
-  const ld=lessonDue(), c=flat[cur];
-  $('lSide').innerHTML=(ld.length?`<div class="sect rev">${itemHTML({attr:'data-lrev',pc:'wk',t:`레슨 복습 ${Math.min(LREV_N,ld.length)}개`,small:ld.slice(0,3).map(id=>lesTitle(LESSONS.find(x=>x.id===id))).join(' · ')+(ld.length>3?` 외 ${ld.length-3}개`:''),meta:'잊기 전에 한 번 더',next:true,go:'복습'})}</div>`:'')+
-    (ld.length?coachHTML('think','배운 걸 잊기 전에 복습부터 해 볼까?'):c?coachHTML('point',`다음은 <b>${esc(c.name)}</b>! 길에서 눌러 봐.`):coachHTML('cheer','레슨을 다 끝냈어! 정말 대단해!'));
-  const lrb=$('lSide').querySelector('[data-lrev]'); if(lrb) lrb.onclick=()=>lessonReview();
+  // 옆: 길잡이 곰
+  const c=flat[cur];
+  $('lSide').innerHTML=c?coachHTML('point',`다음은 <b>${esc(c.name)}</b>! 길에서 눌러 봐.`):coachHTML('cheer','레슨을 다 끝냈어! 정말 대단해!');
 }
 function openLesson(les){ scrollTo(0,0); L.les=les; $('lPick').style.display='none'; $('lPlay').style.display=''; $('lTitle').textContent=lesTitle(les); $('lIntro').textContent=les.intro; loadStep(0); }
 const lstep=()=>L.les.steps[L.si];
@@ -2487,16 +2463,12 @@ function coordEnd(){
 function stepDone(msg){
   L.done=true; L.busy=false; L.msg=msg; L.tone='ok'; celebrate(L.si===L.les.steps.length-1?40:14);
   if(L.les.rev){ revStepRecord(L.fails<=1); if(L.si===L.les.steps.length-1) L.msg+=' · 다 했어요!'; }
-  else if(L.si===L.les.steps.length-1){ const d=store.get('lessons',{}), first=!d[L.les.id]; d[L.les.id]=true; store.set('lessons',d); L.msg+=' 레슨 완료!';
-    const r=store.get('lrec',{}); if(!r[L.les.id]){ r[L.les.id]={iv:1,n:0,due:dayStart()+DAY}; store.set('lrec',r); if(first) L.msg+=' 내일 복습으로 다시 만나요.'; }
+  else if(L.si===L.les.steps.length-1){ const d=store.get('lessons',{}); d[L.les.id]=true; store.set('lessons',d); L.msg+=' 레슨 완료!';
     pathMark('l:'+L.les.id); }
   L.render();
 }
-// 묶음 모드: 한 단계를 처음 끝냈을 때 결과를 적고, 복습이면 다음 복습 날짜를 정해요
-function revStepRecord(ok){
-  const S=L.les; if(S.res[L.si]) return; S.res[L.si]=ok?1:2;
-  if(S.sched){ const iv=lessonSched(S.src[L.si].id,ok); L.msg+=ok?` · 다음 복습 ${iv}일 뒤`:' · 내일 다시 나와요'; }
-}
+// 묶음 모드: 한 단계를 처음 끝냈을 때 결과를 적어요
+function revStepRecord(ok){ const S=L.les; if(!S.res[L.si]) S.res[L.si]=ok?1:2; }
 function stepFail(msg,revert){
   L.msg=msg; L.tone='bad'; L.render(); shake($('lBoard'));
   if(revert){ L.busy=true; L.timer=setTimeout(()=>{ revert(); L.busy=false; L.render(); },1000); }
