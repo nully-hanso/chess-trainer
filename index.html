@@ -29,7 +29,7 @@
   */
   :root{--bs:max(250px,min(calc(100vw - 4px),560px,calc(100svh - 290px)))}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{margin:0;touch-action:manipulation}body{margin:0;font-family:ui-rounded,"SF Pro Rounded","Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.6}
+  html{margin:0;touch-action:manipulation;--tg:22px}body{margin:0;font-family:ui-rounded,"SF Pro Rounded","Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + var(--tg)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.6}
   button{font-family:inherit}
   /* header + tabs */
   .top{max-width:1060px;margin:0 auto;padding:10px 14px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -535,9 +535,9 @@
   }
   /* 가로 화면(아이패드·노트북): 왼쪽은 화면 높이에 꽉 찬 체스판, 오른쪽에 안내·버튼·패널 */
   @media (orientation:landscape) and (min-width:900px) and (min-height:600px){
-    :root{--bs:min(calc(100svh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#lPlay{--bs:min(calc(100svh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#oPlay,#v-play{--bs:min(calc(100svh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}
+    :root{--bs:min(calc(100svh - 72px - var(--tg) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#lPlay{--bs:min(calc(100svh - 88px - var(--tg) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#oPlay,#v-play{--bs:min(calc(100svh - 72px - var(--tg) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}
     .top{padding-top:8px;max-width:none;position:relative}
-    nav{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 420px));margin:0;padding:0;gap:6px}
+    nav{position:absolute;top:calc(8px + var(--tg) + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 420px));margin:0;padding:0;gap:6px}
     nav button{justify-content:center;padding:6px 4px;flex-direction:row;gap:6px}
     nav button .ic{width:26px;height:26px}
     main{max-width:none;padding:6px 16px 6px}
