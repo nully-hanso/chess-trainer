@@ -27,7 +27,7 @@
      - 그림자는 부드럽게(블러), 판만 나무 두께감
      - 이모지 대신 선 아이콘 한 벌(.ic) · 글자 대비 4.5:1 이상
   */
-  :root{--bs:max(250px,min(calc(100vw - 16px),560px,calc(100svh - 290px)))}
+  :root{--bs:max(250px,min(calc(100vw - 4px),560px,calc(100svh - 290px)))}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{margin:0;touch-action:manipulation}body{margin:0;font-family:ui-rounded,"SF Pro Rounded","Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.6}
   button{font-family:inherit}
@@ -106,9 +106,9 @@
   .play>.boardcol>.bwrap{align-self:start;justify-self:start}
   .play>.boardcol>.bwrap .board{grid-column:auto;grid-row:auto}
   .boardcol{width:var(--bs);display:flex;flex-direction:column;gap:8px}
-  #lPlay{--bs:max(240px,min(calc(100vw - 16px),560px,calc(100svh - 360px)))}
-  #oPlay{--bs:max(240px,min(calc(100vw - 16px),560px,calc(100svh - 310px)))}
-  #v-play{--bs:max(240px,min(calc(100vw - 16px),560px,calc(100svh - 345px)))}
+  #lPlay{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 360px)))}
+  #oPlay{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 310px)))}
+  #v-play{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 345px)))}
   .bhead{display:flex;align-items:center;gap:8px;min-height:36px}
   .bhead .ttl{font-weight:800;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .panel{flex:1;min-width:280px;max-width:480px;padding:16px 18px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
@@ -535,12 +535,12 @@
   }
   /* 가로 화면(아이패드·노트북): 왼쪽은 화면 높이에 꽉 찬 체스판, 오른쪽에 안내·버튼·패널 */
   @media (orientation:landscape) and (min-width:900px) and (min-height:600px){
-    :root{--bs:min(calc(100svh - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#lPlay{--bs:min(calc(100svh - 114px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#oPlay,#v-play{--bs:min(calc(100svh - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}
+    :root{--bs:min(calc(100svh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#lPlay{--bs:min(calc(100svh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#oPlay,#v-play{--bs:min(calc(100svh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 350px))}
     .top{padding-top:8px;max-width:none;position:relative}
     nav{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 420px));margin:0;padding:0;gap:6px}
     nav button{justify-content:center;padding:6px 4px;flex-direction:row;gap:6px}
     nav button .ic{width:26px;height:26px}
-    main{max-width:none;padding:10px 16px 10px}
+    main{max-width:none;padding:6px 16px 6px}
     .play{display:grid;grid-template-columns:var(--bs) minmax(270px,440px);grid-template-rows:repeat(12,auto) 1fr;gap:8px 22px;justify-content:center;align-items:start}
     .play>.boardcol{display:contents}
     .play .board{grid-column:1;grid-row:1/-1}
