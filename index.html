@@ -119,10 +119,7 @@
   /* board */
   .board{grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);display:grid;height:var(--bs);width:var(--bs);position:relative;border:10px solid var(--wood);border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 1px var(--wood-d),0 7px 0 var(--wood-d),0 16px 30px rgba(70,45,20,.28);background:var(--wood)}
   .board,.stb{border-color:transparent;border-width:var(--fw,10px);background:var(--fr,var(--wood));background-origin:border-box}
-  .board{background:var(--par,none) 0 0/calc(var(--fw,10px) * 2) var(--fw,10px) round,var(--fr,var(--wood));background-origin:border-box}
-  .board::before,.board::after{content:"";position:absolute;z-index:6;pointer-events:none;width:calc(var(--fw,0px) * 2.8);height:calc(var(--fw,0px) * 2.8);top:calc(var(--fw,0px) * -2.4);background:var(--ck1) center bottom/contain no-repeat;filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
-  .board::before{left:calc(var(--fw,0px) * -1.9)}
-  .board::after{right:calc(var(--fw,0px) * -1.9);background-image:var(--ck2)}
+  .board{border-image:var(--bi,none)}
   .board[data-edge=bottom]{border-bottom-color:var(--amber)}
   .board[data-edge=top]{border-top-color:var(--amber)}
   .matbox{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border-radius:16px;padding:6px 12px;animation:pop .25s;background:var(--card);box-shadow:var(--sh)}
@@ -1820,19 +1817,30 @@ const setNeed=([,,c])=>c.ch!=null?`${c.ch+1}장 그림 완성`:`★ ${c.st}개`;
 // 체스판 테마: 칸 색(l 밝은 칸, d 어두운 칸), 테두리 무늬(fr), 테두리 아래 턱(wd), 좌표 글자색(cl·cd). 기물은 늘 기본 모양
 const BOARD_THEMES={
   classic:{l:'#FFF5DC',d:'#7FC6A8',fr:'#9E653A',wd:'#6B4222',cl:'#6b4423',cd:'#fff'},
-  animal:{l:'#F6F2D2',d:'#9DCB72',fr:'linear-gradient(#A8D27B,#7DB257)',wd:'#4F7A30',cl:'#5d6b2a',cd:'#fff'},
-  candy:{l:'#FFF1F6',d:'#F4A3C3',fr:'repeating-linear-gradient(45deg,#FFC2DA 0 12px,#FFE3EE 12px 24px)',wd:'#C9497F',cl:'#B4396E',cd:'#7A1E47'},
-  brick:{l:'#FFF4C4',d:'#7FB5EE',fr:'radial-gradient(circle,rgba(255,255,255,.25) 2px,transparent 2.6px) 0 0/12px 12px,#E2453A',wd:'#A42C23',cl:'#8a6a12',cd:'#fff'},
-  train:{l:'#EFE8D7',d:'#A6B2BE',fr:'repeating-linear-gradient(90deg,#8B6A4A 0 6px,#6E5238 6px 22px)',wd:'#3B2B1C',cl:'#56616d',cd:'#fff'},
-  space:{l:'#DEE5FB',d:'#7E8BD2',fr:'radial-gradient(#fff 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(#FFE38A 1px,transparent 1.6px) 6px 7px/13px 13px,#262C5E',wd:'#141938',cl:'#3c4795',cd:'#fff'},
-  chef:{l:'#FFFFFF',d:'#F3A6A2',fr:'repeating-linear-gradient(0deg,rgba(214,64,64,.35) 0 7px,transparent 7px 14px),repeating-linear-gradient(90deg,rgba(214,64,64,.35) 0 7px,transparent 7px 14px),#FFF8F0',wd:'#A93434',cl:'#a93434',cd:'#6e1d1d'},
-  yi:{l:'#E7F3F8',d:'#6EA8C9',fr:'repeating-linear-gradient(90deg,#8A5530 0 22px,#734424 22px 24px)',wd:'#45270F',cl:'#2f6a8c',cd:'#fff'},
+  animal:{l:'#F6E6C4',d:'#9FB570',sl:[124,116,129,111],in:649,cl:'#5d6b2a',cd:'#fff'},
+  candy:{l:'#FDEEDF',d:'#F1B3B6',sl:[121,127,101,118],in:663,cl:'#B4396E',cd:'#7A1E47'},
+  brick:{l:'#FBF3E0',d:'#9FC5E8',sl:[140,125,125,136],in:635,cl:'#8a6a12',cd:'#24527a'},
+  train:{l:'#F7DEB7',d:'#BE885C',sl:[141,128,129,129],in:626,cl:'#8a5a2e',cd:'#fff'},
+  space:{l:'#EFF0E9',d:'#7383B3',sl:[111,105,118,126],in:670,cl:'#3c4795',cd:'#fff'},
+  chef:{l:'#F8E8C8',d:'#CB9564',sl:[125,122,122,110],in:658,cl:'#8a5a2e',cd:'#fff'},
+  yi:{l:'#F6EBD3',d:'#93AAB0',sl:[149,147,144,146],in:607,cl:'#2f6a8c',cd:'#fff'},
 };
+let BOARD_FRAME=1; // 그림 테두리 두께: 1이면 그림 비율 그대로, 0.75면 칸을 키우려고 테두리를 눌러요
 // 판 테마 CSS: 칸 색·테두리 무늬, 테두리를 두르는 테마 친구들(폰), 위 두 모서리에 앉은 킹. 미리 보기 판은 .th-키 로 따로 칠해요
 function boardThemeCss(){ let css='';
-  const vars=(k,B,full)=>`--light:${B.l};--dark:${B.d};--wood:${B.wd};--wood-d:${B.wd};--fr:${B.fr};--cl:${B.cl};--cd:${B.cd};`+(full&&k!=='classic'?`--fw:clamp(16px,calc(var(--bs) / 18),30px);--par:url(pieces/${k}/deco.webp);--ck1:url(pieces/${k}/deco-wk.webp);--ck2:url(pieces/${k}/deco-bk.webp);`:'--fw:10px;--par:none;--ck1:none;--ck2:none;');
+  const vars=(k,B,full)=>{ let v=`--light:${B.l};--dark:${B.d};--wood:${B.wd||'#6B4222'};--wood-d:${B.wd||'#6B4222'};--cl:${B.cl};--cd:${B.cd};`;
+    if(!B.sl) return v+`--fr:${B.fr};--bi:none;`;
+    if(!full) return v+'--fr:#C9A27A;--bi:none;';
+    // 칸 한 변 = 판 / (1 + 테두리 비율), 테두리 = 자르기 값 / 그림 속 칸 크기 × 칸 한 변 × BOARD_FRAME
+    const [t,r,b,l]=B.sl, c=BOARD_FRAME, hv=((t+b)+(l+r))/2, F=hv/B.in*c, w=x=>(x/B.in*c).toFixed(4);
+    // 위아래 합과 양옆 합을 같게 맞춰서 칸이 정사각형이 되게
+    const nt=t*hv/(t+b), nb=b*hv/(t+b), nl=l*hv/(l+r), nr=r*hv/(l+r);
+    return v+`--fr:transparent;--bi:url(img/board/${k}.webp) ${t} ${r} ${b} ${l} stretch;--sqz:calc(var(--bs) / ${(1+F).toFixed(4)});border-style:solid;border-color:transparent;border-width:calc(var(--sqz) * ${w(nt)}) calc(var(--sqz) * ${w(nr)}) calc(var(--sqz) * ${w(nb)}) calc(var(--sqz) * ${w(nl)});box-shadow:none;background:none;filter:drop-shadow(0 8px 12px rgba(40,70,100,.28));`; };
   for(const k in BOARD_THEMES) css+=`[data-bt=${k}] .board{${vars(k,BOARD_THEMES[k],1)}}[data-bt=${k}] .stb{${vars(k,BOARD_THEMES[k],0)}}`;
   for(const k in BOARD_THEMES) css+=`.board.th-${k}{${vars(k,BOARD_THEMES[k],1)}}`;
+  // 그림 테두리 판은 '내 차례' 쪽을 노란 막대로 보여 줘요(테두리 색을 바꿀 수 없어서)
+  const img=Object.keys(BOARD_THEMES).filter(k=>BOARD_THEMES[k].sl), sel=a=>img.map(k=>`[data-bt=${k}] .board${a},.board.th-${k}${a}`).join(',');
+  css+=`${sel('[data-edge]::after')}{content:"";position:absolute;left:6%;right:6%;height:6px;border-radius:3px;background:var(--amber);box-shadow:0 0 0 2px #fff;z-index:6;pointer-events:none}${sel('[data-edge=bottom]::after')}{bottom:-9px}${sel('[data-edge=top]::after')}{top:-9px}`;
   return css+'.sq.light .coord{color:var(--cl,#6b4423)}.sq.dark .coord{color:var(--cd,#fff)}'; }
 function applyPieceSet(){ // 고른 테마의 판 꾸미기(기물은 기본 모양 그대로)
   const k=store.get('pieceset','classic'); document.documentElement.dataset.bt=BOARD_THEMES[k]?k:'classic';
@@ -1922,7 +1930,7 @@ function renderMe(){
     `<div class="ranks">${RANKS.map(([p],i)=>`<span class="${i<=rk?'on':''}" style="--img:url(${setImg(setK,'w'+p)})" title="${RANKS[i][1]}"></span>`).join('')}</div>`+
     `<h3>통계</h3><div class="me-stats">${stat('★ '+stars,'모은 별 (최대 '+S.length*3+')')+stat(tiles+'/'+S.length,'그림 조각')+stat(`${streakN()}일`,`연속 (최고 ${sk.best||streakN()}일)`)+stat(`${LESSONS.filter(l=>les[l.id]).length}/${LESSONS.length}`,'끝낸 레슨')+stat(`${OPENINGS.filter(o=>ops[o.id]).length}/${OPENINGS.length}`,'익힌 오프닝')}</div>`+
     `<details class="fold"><summary>어른용 기록</summary><div class="me-stats" style="padding:0 12px 12px">${stat(store.get('prating',800),'퍼즐 점수')+stat(`${st.ok||0}/${st.tried||0}`,'맞힌 퍼즐'+(st.tried?` (${Math.round(st.ok/st.tried*100)}%)`:''))+stat(st.best||0,'최고 연속 정답')+(gs.n?stat(`${gs.w||0}승 ${gs.l||0}패`,'대국 '+store.get('grating',800)+'점'):'')}}</div></details>`+
-    `<h3>체스판</h3><div class="sets">${PIECE_SETS.map(x=>{ const [k,nm]=x, op=setOpen(x,S), B=BOARD_THEMES[k]; return `<button class="set${k===cur?' on':''}${op?'':' lock'}" data-set="${k}"><span class="bsw" style="--l:${B.l};--d:${B.d};background:${B.fr}"><i></i><span class="g" style="--img:url(${k==='classic'?'img/ui/bear-wave.png':setImg(k,'wk')})"></span></span><b>${nm}</b><small>${k===cur?'쓰는 중':op?'고르기':setNeed(x)}</small></button>`; }).join('')}</div>`+
+    `<h3>체스판</h3><div class="sets">${PIECE_SETS.map(x=>{ const [k,nm]=x, op=setOpen(x,S), B=BOARD_THEMES[k]; return `<button class="set${k===cur?' on':''}${op?'':' lock'}" data-set="${k}"><span class="bsw" style="--l:${B.l};--d:${B.d};background:${B.sl?`url(img/board/${k}.webp) center/100% 100%`:B.fr}"><i></i><span class="g" style="--img:url(${k==='classic'?'img/ui/bear-wave.png':setImg(k,'wk')})"></span></span><b>${nm}</b><small>${k===cur?'쓰는 중':op?'고르기':setNeed(x)}</small></button>`; }).join('')}</div>`+
     `<p class="sub">판을 바꾸면 길잡이 친구도 그 테마로 바뀌어요(기본은 곰). 판 위의 기물은 언제나 기본 모양이에요.</p>`+
     `<h3>배지 ${BADGES().filter(b=>got[b[0]]).length}/${BADGES().length}</h3><div class="badges">${BADGES().map(([k,nm,d,img])=>`<div class="bdg${got[k]?'':' lock'}"><span style="--img:url(img/ui/${img}.png)"></span><b>${nm}</b><small>${d}</small></div>`).join('')}</div>`+
     `<h3>하루 새 진도 목표</h3><p class="sub">하루에 끝낼 레슨이나 퍼즐 단계 수예요.</p><div class="seg small" id="meDaily"></div>`;
