@@ -462,9 +462,11 @@
   .pic .tile:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;opacity:1}
   .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .set{border:0;border-radius:var(--r-s);background:var(--paper2);padding:8px 4px 8px;display:grid;justify-items:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
-  .set .k{width:52px;height:52px;background:var(--img) center/contain no-repeat}
+  .bsw{position:relative;width:60px;height:60px;border-radius:9px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .bsw>i{display:block;width:100%;height:100%;border-radius:3px;background:conic-gradient(var(--d) 0 25%,var(--l) 0 50%,var(--d) 0 75%,var(--l) 0) 0 0/50% 50%}
+  .bsw .g{position:absolute;right:-8px;bottom:-4px;width:34px;height:40px;background:var(--img) center bottom/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
   .set b{font:400 16px var(--display)}.set small{font-size:12.5px;color:var(--muted)}
-  .set.on{box-shadow:0 0 0 3px var(--blue);background:#fff}.set.lock .k{filter:grayscale(1);opacity:.45}
+  .set.on{box-shadow:0 0 0 3px var(--blue);background:#fff}.set.lock .bsw{opacity:.6}.set.lock .bsw .g{filter:brightness(0) opacity(.45)}
   .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 6px}
   .bdg{display:grid;justify-items:center;text-align:center;gap:3px}
   .bdg span{width:54px;height:54px;border-radius:50%;background:var(--amber2) var(--img) center/70% no-repeat;box-shadow:0 0 0 2px #F0D58C}
@@ -955,7 +957,7 @@
   <div class="actions"><button class="btn primary" id="starGo">퍼즐 풀러 가기<svg class="ic"><use href="#i-next"/></svg></button></div>
 </div></div>
 
-<!-- 내 기록: 등급·통계·기물 세트·배지·설정 -->
+<!-- 내 기록: 등급·통계·체스판·배지·설정 -->
 <div class="modal" id="meModal"><div class="sheet me">
   <div class="sheet-head"><h2 id="meName">내 기록</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="meBody"></div>
@@ -1731,7 +1733,7 @@ function showTab(t){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
-// ---------- 오늘: 그날 할 일 + 모은 보상(별·그림 조각·배지·기물 세트) ----------
+// ---------- 오늘: 그날 할 일 + 모은 보상(별·그림 조각·배지·체스판) ----------
 const LES_PC={rook:'wr',bishop:'wb',queen:'wq',knight:'wn',king:'wk',pawn:'wp',coords:'bp',castle:'wk',ep:'bp',promo:'wq',escape:'wk',mates:'bk',free:'wn',kq:'wq',kr:'wr',kpsq:'wp',kpfront:'wk',kpopp:'wk',kpdef:'bk',kprook:'wp',rlucena:'wr',rphili:'br'};
 const OP_PC={scholar:'bq',italian:'wb'};
 const lesTitle=les=>les.title.replace(/\s*[♔-♟]︎?$/,'');
@@ -1784,14 +1786,14 @@ function bindUnits(side,box,set){
   requestAnimationFrame(drawTrails);
 }
 const coachHTML=(pose,say)=>`<div class="coach"><img src="${guide(pose)}" alt="" width="170" height="245"><p>${say}</p></div>`;
-// ----- 보상: 섞어 풀기 단계마다 별(1~3)과 그림 조각 하나, 별을 모으면 기물 세트, 기록마다 배지 -----
+// ----- 보상: 섞어 풀기 단계마다 별(1~3)과 그림 조각 하나, 별을 모으면 체스판, 기록마다 배지 -----
 function stageStars(st){ const d=pzDone(), v=st.items.map(x=>d[x.lp.id]||0); if(v.some(x=>!x)) return 0;
   const f=v.filter(x=>x===1).length; return f>=v.length?3:f>=v.length*.7?2:1; }
 const allStars=()=>stages('mx').map(stageStars);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-// 장마다 그림 한 장(6조각). 그림을 완성하면 같은 느낌의 기물 세트가 열려요
+// 장마다 그림 한 장(6조각). 그림을 완성하면 같은 느낌의 체스판이 열려요
 const CH_PIC=[['kingdom','체스 왕국'],['brick','블록 마을'],['train','기차 나라'],['chef','요리 축제'],['yi','이순신 장군의 바다']];
-// 기물 세트: [키, 이름, 여는 조건] 조건은 {ch:장 번호} 또는 {st:별 수}. 그림은 pieces/<키>/wk.webp 처럼(기본은 pieces/*.svg)
+// 테마(체스판 + 길잡이 친구): [키, 이름, 여는 조건] 조건은 {ch:장 번호} 또는 {st:별 수}. 판 색은 BOARD_THEMES, 길잡이 그림은 pieces/<키>/wk.webp 처럼
 const PIECE_SETS=[['classic','기본',{}],['animal','동물',{ch:0}],['candy','사탕',{st:20}],['brick','블록',{ch:1}],['train','기차',{ch:2}],['space','우주',{st:45}],['chef','요리사',{ch:3}],['yi','이순신',{ch:4}]];
 const setImg=(k,pc)=>k==='classic'?`pieces/${pc}.svg`:`pieces/${k}/${pc}.webp`;
 // 등급: 장 그림을 완성할 때마다 폰 → 나이트 → 비숍 → 룩 → 퀸 → 킹
@@ -1801,13 +1803,20 @@ const guide=pose=>{ const k=store.get('pieceset','classic'); return k==='classic
 const chDone=(S,u)=>S.slice(u*MX_PER,(u+1)*MX_PER).every(x=>x>0);
 const setOpen=([,,c],S)=>c.ch!=null?chDone(S,c.ch):!(c.st>S.reduce((a,b)=>a+b,0));
 const setNeed=([,,c])=>c.ch!=null?`${c.ch+1}장 그림 완성`:`★ ${c.st}개`;
-// 기물 세트 그림마다 [크기 %, 세로 위치 %] (그림의 실제 테두리를 재서 만든 값: 높이 목표 킹 96%·퀸 93%·비숍 90%·나이트 88%·룩 86%·폰 82%, 옆은 96%까지, 위가 잘리지 않게)
-const PIECE_FIT={"animal":{"wk":[105.0,61.7],"wq":[108.7,75.9],"wr":[110.1,78.6],"wb":[104.7,59.6],"wn":[121.1,87.3],"wp":[132.9,90.2],"bk":[105.0,78.1],"bq":[108.2,85.1],"br":[109.5,86.6],"bb":[104.7,76.9],"bn":[120.5,91.7],"bp":[132.9,93.3]},"candy":{"wk":[104.1,74.2],"wq":[109.2,86.3],"wr":[125.8,92.6],"wb":[117.0,90.7],"wn":[122.4,92.1],"wp":[141.8,93.9],"bk":[104.1,84.0],"bq":[109.2,90.9],"br":[125.1,94.4],"bb":[117.6,93.5],"bn":[122.4,94.2],"bp":[141.8,95.3]},"brick":{"wk":[104.6,85.2],"wq":[110.2,87.2],"wr":[111.8,88.4],"wb":[106.7,88.7],"wn":[116.7,93.4],"wp":[127.2,94.6],"bk":[104.6,76.3],"bq":[110.2,83.0],"br":[112.3,85.2],"bb":[107.2,83.4],"bn":[117.3,90.9],"bp":[127.2,92.8]},"train":{"wk":[104.6,85.2],"wq":[104.0,63.0],"wr":[115.3,87.2],"wb":[108.7,75.9],"wn":[123.1,88.0],"wp":[137.2,92.2],"bk":[104.6,67.4],"bq":[104.0,63.0],"br":[115.3,87.2],"bb":[108.7,80.8],"bn":[123.1,90.1],"bp":[138.1,92.3]},"space":{"wk":[104.6,76.3],"wq":[107.2,83.6],"wr":[122.3,92.0],"wb":[115.2,90.1],"wn":[114.9,90.0],"wp":[127.2,92.8],"bk":[104.6,67.4],"bq":[107.2,77.8],"br":[122.3,89.9],"bb":[115.8,87.5],"bn":[114.9,87.0],"bp":[127.2,90.9]},"chef":{"wk":[104.6,85.2],"wq":[107.7,84.4],"wr":[121.6,94.1],"wb":[104.7,85.6],"wn":[112.1,92.2],"wp":[133.7,93.4],"bk":[104.6,76.3],"bq":[107.2,83.6],"br":[121.6,91.9],"bb":[105.2,78.7],"bn":[112.1,88.6],"bp":[132.9,93.3]},"yi":{"wk":[104.1,74.2],"wq":[113.9,89.6],"wr":[106.9,82.9],"wb":[114.1,89.6],"wn":[123.8,92.3],"wp":[131.2,93.2],"bk":[104.6,85.2],"bq":[114.5,92.9],"br":[107.4,89.5],"bb":[114.1,92.8],"bn":[123.8,94.3],"bp":[132.0,94.9]}};
-function applyPieceSet(){
-  const k=store.get('pieceset','classic'); let css='';
-  if(k!=='classic'){ for(const c of 'wb') for(const t of 'pnbrqk') css+=`.pc.${c}.t-${t}{--img:url(${setImg(k,c+t)})}`;
-    // 그림 기물은 여백이 커서 작아 보여요: 그림마다 칸을 알맞게 채우게 키우고 아래에 맞춰요(PIECE_FIT, 위가 잘리지 않게)
-    const F=PIECE_FIT[k]; if(F) for(const c of 'wb') for(const t of 'pnbrqk'){ const [z,y]=F[c+t]; css+=`.pc.${c}.t-${t},.sq .pc.${c}.t-${t}::after{background-size:${z}%!important;background-position:50% ${y}%!important}`; } }
+// 체스판 테마: 칸 색(l 밝은 칸, d 어두운 칸), 테두리 무늬(fr), 테두리 아래 턱(wd), 좌표 글자색(cl·cd). 기물은 늘 기본 모양
+const BOARD_THEMES={
+  classic:{l:'#FFF5DC',d:'#7FC6A8',fr:'#9E653A',wd:'#6B4222',cl:'#6b4423',cd:'#fff'},
+  animal:{l:'#F6F2D2',d:'#9DCB72',fr:'repeating-linear-gradient(90deg,#8A5A33 0 16px,#7A4E2B 16px 18px)',wd:'#5E3B1E',cl:'#5d6b2a',cd:'#fff'},
+  candy:{l:'#FFF1F6',d:'#F4A3C3',fr:'repeating-linear-gradient(45deg,#FF7FB0 0 9px,#FFF4F8 9px 18px)',wd:'#C9497F',cl:'#B4396E',cd:'#7A1E47'},
+  brick:{l:'#FFF4C4',d:'#7FB5EE',fr:'radial-gradient(circle,#FF8A7E 3px,rgba(0,0,0,.18) 3.6px,transparent 4.4px) 0 0/14px 14px,#E2453A',wd:'#A42C23',cl:'#8a6a12',cd:'#fff'},
+  train:{l:'#EFE8D7',d:'#A6B2BE',fr:'repeating-linear-gradient(45deg,#3E4C5C 0 9px,#FFC93C 9px 18px)',wd:'#25303C',cl:'#56616d',cd:'#fff'},
+  space:{l:'#DEE5FB',d:'#7E8BD2',fr:'radial-gradient(#fff 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(#FFE38A 1px,transparent 1.6px) 6px 7px/13px 13px,#262C5E',wd:'#141938',cl:'#3c4795',cd:'#fff'},
+  chef:{l:'#FFFFFF',d:'#F3A6A2',fr:'repeating-linear-gradient(0deg,rgba(214,64,64,.6) 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,rgba(214,64,64,.6) 0 6px,transparent 6px 12px),#fff',wd:'#A93434',cl:'#a93434',cd:'#6e1d1d'},
+  yi:{l:'#E7F3F8',d:'#6EA8C9',fr:'repeating-linear-gradient(90deg,#7B4A26 0 18px,#653C1E 18px 20px)',wd:'#45270F',cl:'#2f6a8c',cd:'#fff'},
+};
+function applyPieceSet(){ // 고른 테마의 판 꾸미기(기물은 기본 모양 그대로)
+  const k=store.get('pieceset','classic'), B=BOARD_THEMES[k]||BOARD_THEMES.classic;
+  let css=`.board,.stb{--light:${B.l};--dark:${B.d};--wood:${B.wd};--wood-d:${B.wd};border-color:transparent;background:${B.fr};background-origin:border-box}.sq.light .coord{color:${B.cl}}.sq.dark .coord{color:${B.cd}}`;
   let el=$('pieceSetCss'); if(!el){ el=document.createElement('style'); el.id='pieceSetCss'; document.head.appendChild(el); } el.textContent=css;
   for(const pose of ['wave','cheer','think']) document.documentElement.style.setProperty('--g-'+pose,`url(${guide(pose)})`);
 }
@@ -1819,11 +1828,11 @@ const BADGES=()=>[ // [키, 이름, 설명, 그림, 조건] (퍼즐 데이터가
   ['pattern','패턴 박사','유형별 표에서 한 패턴을 다 채웠어요','chest-open',()=>{ const d=pzDone(); return Object.keys(PT).some(k=>LPT.every(p=>p.cat!==k||d[p.id])); }],
   ['lessons','레슨 졸업','레슨을 모두 끝냈어요','chest-open',()=>{ const d=store.get('lessons',{}); return LESSONS.every(l=>d[l.id]); }],
 ];
-function checkBadges(){ // 새로 받은 배지와 새로 열린 기물 세트를 알려 줘요(세트는 '열림'으로 기억)
+function checkBadges(){ // 새로 받은 배지와 새로 열린 체스판를 알려 줘요(세트는 '열림'으로 기억)
   const got=store.get('badges',{}), S=allStars(), nw=BADGES().filter(([k,,,,f])=>!got[k]&&f(S)), ns=PIECE_SETS.filter(x=>x[0]!=='classic'&&!got['set:'+x[0]]&&setOpen(x,S)), rk=rankOf(S), up=rk>(got.rank||0);
   if(!nw.length&&!ns.length&&!up) return; nw.forEach(([k])=>got[k]=Date.now()); ns.forEach(x=>got['set:'+x[0]]=Date.now()); if(up) got.rank=rk; store.set('badges',got);
   if(up) applyPieceSet();
-  const msg=[up?`등급이 올랐어요! 이제 ${RANKS[rk][1]}!`:'',nw.length?`새 배지! ${nw.map(b=>b[1]).join(', ')}`:'',ns.length?`새 기물 세트: ${ns.map(x=>x[1]).join(', ')}! 내 기록에서 골라 봐요`:''].filter(Boolean).join(' · ');
+  const msg=[up?`등급이 올랐어요! 이제 ${RANKS[rk][1]}!`:'',nw.length?`새 배지! ${nw.map(b=>b[1]).join(', ')}`:'',ns.length?`새 체스판: ${ns.map(x=>x[1]).join(', ')}! 내 기록에서 골라 봐요`:''].filter(Boolean).join(' · ');
   setTimeout(()=>{ toast(msg); celebrate(40); },900);
 }
 let PATH_VIEW=null; // 실루엣 버튼으로 다른 장 그림을 볼 때
@@ -1847,10 +1856,10 @@ function renderPath(){
   $('pathGo').onclick=go[first];
   $('today').querySelectorAll('[data-q]').forEach(b=>b.onclick=go[b.dataset.q]);
   $('starBtn').onclick=()=>{ const ns=PIECE_SETS.find(x=>x[2].st&&!setOpen(x,S));
-    $('starNow').innerHTML=`지금 별 <b>${stars}개</b>(최대 ${S.length*3}개)`+(ns?` · 별 ${ns[2].st-stars}개를 더 모으면 <b>${ns[1]}</b> 기물이 열려요.`:'');
+    $('starNow').innerHTML=`지금 별 <b>${stars}개</b>(최대 ${S.length*3}개)`+(ns?` · 별 ${ns[2].st-stars}개를 더 모으면 <b>${ns[1]}</b> 판이 열려요.`:'');
     $('starGo').onclick=()=>{ closeModal('starModal'); go[mst?'mx':'play'](); }; openModal('starModal'); };
   // 길잡이 곰이 지금 할 일을 말해 줘요
-  const [pose,say]=pDue?['think',grayAll?`틀렸던 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 복습에서 한 번에 맞히면 흑백 조각에 <b>색</b>이 들어와!`:`틀렸거나 오래 안 본 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 잊기 전에 한 번 더 풀어 보자.`]:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:mst?['point',`${mst.band+1}장 그림 <b>${CH_PIC[mst.band][1]}</b>${hasJong(CH_PIC[mst.band][1])?'을':'를'} 완성하면 <b>${PIECE_SETS.find(x=>x[2].ch===mst.band)[1]}</b> 기물이 열리고 나는 <b>${RANKS[Math.min(5,rankOf(S)+1)][1]}</b>${hasJong(RANKS[Math.min(5,rankOf(S)+1)][1])?'이':'가'} 돼!`]:['cheer','그림을 다 모았어! 이제 대국으로 실력을 뽐내 보자!'];
+  const [pose,say]=pDue?['think',grayAll?`틀렸던 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 복습에서 한 번에 맞히면 흑백 조각에 <b>색</b>이 들어와!`:`틀렸거나 오래 안 본 퍼즐 <b>${Math.min(REV_N,pDue)}문제</b>가 다시 왔어! 잊기 전에 한 번 더 풀어 보자.`]:nt>=goal?['cheer',`오늘 목표 완료! ${sk>1?sk+'일째 연속, ':''}정말 잘했어!`]:mst?['point',`${mst.band+1}장 그림 <b>${CH_PIC[mst.band][1]}</b>${hasJong(CH_PIC[mst.band][1])?'을':'를'} 완성하면 <b>${PIECE_SETS.find(x=>x[2].ch===mst.band)[1]}</b> 판이 열리고 나는 <b>${RANKS[Math.min(5,rankOf(S)+1)][1]}</b>${hasJong(RANKS[Math.min(5,rankOf(S)+1)][1])?'이':'가'} 돼!`]:['cheer','그림을 다 모았어! 이제 대국으로 실력을 뽐내 보자!'];
   $('coach').innerHTML=`<img src="${guide(pose)}" alt="" width="180" height="260"><p>${say}</p>`;
   // 그림 조각: 지금 맞추는 그림 하나만 크게, 나머지 장은 그 장에서 열리는 기물 실루엣 버튼으로
   const curU=mst?mst.band:CH_PIC.length-1, u=PATH_VIEW!=null?PATH_VIEW:curU, [pk,pnm]=CH_PIC[u], T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
@@ -1862,15 +1871,15 @@ function renderPath(){
         :x?`<button class="tile gray" data-st="${u*MX_PER+i}" style="--bp:${i%3*50}% ${Math.floor(i/3)*100}%" aria-label="퍼즐 ${st.label}단계 별 ${x}개, 별 3개에 도전"><span class="tst">${starTxt(x)}</span></button>`
         :(u*MX_PER+i)>0&&!S[u*MX_PER+i-1]?`<button class="tile lock" data-lock="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 잠김, 앞 단계를 먼저 끝내요">${IC('lock')}</button>`
         :`<button class="tile" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 풀기">${st.label}</button>`; }).join('')}</div>`+
-    `<p class="sub">${gray?`흑백 조각은 별 3개를 받으면 색이 들어와요. 눌러서 틀렸던 문제에 다시 도전해 봐요! `:''}${n===T.length?(gray?`그림은 완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`:`완성! ${chSet(u)[1]} 기물을 쓸 수 있어요.`):`조각을 누르면 그 단계 퍼즐을 풀어요. 다 맞추면 ${chSet(u)[1]} 기물이 열려요.`}</p>`+
+    `<p class="sub">${gray?`흑백 조각은 별 3개를 받으면 색이 들어와요. 눌러서 틀렸던 문제에 다시 도전해 봐요! `:''}${n===T.length?(gray?`그림은 완성! ${chSet(u)[1]} 판을 쓸 수 있어요.`:`완성! ${chSet(u)[1]} 판을 쓸 수 있어요.`):`조각을 누르면 그 단계 퍼즐을 풀어요. 다 맞추면 ${chSet(u)[1]} 판이 열려요.`}</p>`+
     `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`+
-    `<button class="btn big me-go" id="meGo">${IC('edit')}내 기록 · 기물 세트 · 배지 · 설정</button>`;
+    `<button class="btn big me-go" id="meGo">${IC('edit')}내 기록 · 체스판 · 배지 · 설정</button>`;
   $('meGo').onclick=()=>$('who').click();
   $('rewards').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ PATH_VIEW=+b.dataset.ch===curU?null:+b.dataset.ch; renderPath(); });
   $('rewards').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{ const g=+b.dataset.lock, pv=stages('mx')[g-1]; toast(`앞 조각(${pv.label}단계)을 먼저 끝내면 열려요`); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); });
   $('rewards').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.st; PSEL='mx'+Math.floor(i/MX_PER); fromPath=true; showTab('puzzle'); openStageOf('mx',i); updateBack(); });
 }
-// ----- 내 기록: 등급, 통계, 기물 세트, 배지, 하루 새 진도 -----
+// ----- 내 기록: 등급, 통계, 체스판, 배지, 하루 새 진도 -----
 function renderMe(){
   const S=allStars(), stars=S.reduce((a,b)=>a+b,0), tiles=S.filter(x=>x).length, rk=rankOf(S), cur=store.get('pieceset','classic'), got=store.get('badges',{});
   const me=PROFILES.find(p=>p.id===CUR), st=store.get('pzstats',{tried:0,ok:0,best:0}), gs=store.get('gstats',{}), sk=store.get('streak',{}), les=store.get('lessons',{}), ops=store.get('openings',{});
@@ -1882,13 +1891,13 @@ function renderMe(){
     `<div class="ranks">${RANKS.map(([p],i)=>`<span class="${i<=rk?'on':''}" style="--img:url(${setImg(setK,'w'+p)})" title="${RANKS[i][1]}"></span>`).join('')}</div>`+
     `<h3>통계</h3><div class="me-stats">${stat('★ '+stars,'모은 별 (최대 '+S.length*3+')')+stat(tiles+'/'+S.length,'그림 조각')+stat(`${streakN()}일`,`연속 (최고 ${sk.best||streakN()}일)`)+stat(`${LESSONS.filter(l=>les[l.id]).length}/${LESSONS.length}`,'끝낸 레슨')+stat(`${OPENINGS.filter(o=>ops[o.id]).length}/${OPENINGS.length}`,'익힌 오프닝')}</div>`+
     `<details class="fold"><summary>어른용 기록</summary><div class="me-stats" style="padding:0 12px 12px">${stat(store.get('prating',800),'퍼즐 점수')+stat(`${st.ok||0}/${st.tried||0}`,'맞힌 퍼즐'+(st.tried?` (${Math.round(st.ok/st.tried*100)}%)`:''))+stat(st.best||0,'최고 연속 정답')+(gs.n?stat(`${gs.w||0}승 ${gs.l||0}패`,'대국 '+store.get('grating',800)+'점'):'')}}</div></details>`+
-    `<h3>기물 세트</h3><div class="sets">${PIECE_SETS.map(x=>{ const [k,nm]=x, op=setOpen(x,S); return `<button class="set${k===cur?' on':''}${op?'':' lock'}" data-set="${k}"><span class="k" style="--img:url(${setImg(k,'wk')})"></span><b>${nm}</b><small>${k===cur?'쓰는 중':op?'고르기':setNeed(x)}</small></button>`; }).join('')}</div>`+
-    `<p class="sub">세트를 바꾸면 판의 기물과 안내 캐릭터가 함께 바뀌어요. 기본 세트의 안내는 곰이에요.</p>`+
+    `<h3>체스판</h3><div class="sets">${PIECE_SETS.map(x=>{ const [k,nm]=x, op=setOpen(x,S), B=BOARD_THEMES[k]; return `<button class="set${k===cur?' on':''}${op?'':' lock'}" data-set="${k}"><span class="bsw" style="--l:${B.l};--d:${B.d};background:${B.fr}"><i></i><span class="g" style="--img:url(${k==='classic'?'img/ui/bear-wave.png':setImg(k,'wk')})"></span></span><b>${nm}</b><small>${k===cur?'쓰는 중':op?'고르기':setNeed(x)}</small></button>`; }).join('')}</div>`+
+    `<p class="sub">판을 바꾸면 길잡이 친구도 그 테마로 바뀌어요(기본은 곰). 판 위의 기물은 언제나 기본 모양이에요.</p>`+
     `<h3>배지 ${BADGES().filter(b=>got[b[0]]).length}/${BADGES().length}</h3><div class="badges">${BADGES().map(([k,nm,d,img])=>`<div class="bdg${got[k]?'':' lock'}"><span style="--img:url(img/ui/${img}.png)"></span><b>${nm}</b><small>${d}</small></div>`).join('')}</div>`+
     `<h3>하루 새 진도 목표</h3><p class="sub">하루에 끝낼 레슨이나 퍼즐 단계 수예요.</p><div class="seg small" id="meDaily"></div>`;
   $('meBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{ const x=PIECE_SETS.find(y=>y[0]===b.dataset.set);
     if(!setOpen(x,S)) return toast(x[2].ch!=null?`${setNeed(x)}하면 열려요!`:`별 ${x[2].st}개를 모으면 열려요. 지금 ${stars}개!`);
-    store.set('pieceset',x[0]); applyPieceSet(); renderMe(); renderPath(); renderLessonList(); renderPuzzleList(); toast(`${x[1]} 기물로 바꿨어요!`); });
+    store.set('pieceset',x[0]); applyPieceSet(); renderMe(); renderPath(); renderLessonList(); renderPuzzleList(); toast(`${x[1]} 판으로 바꿨어요!`); });
   segButtons($('meDaily'),[[1,'1개'],[2,'2개'],[3,'3개'],[5,'5개']],dailyGoal(),v=>{ store.set('pathprefs',{daily:v}); renderMe(); renderPath(); },'small');
   $('meSwitch').onclick=()=>{ closeModal('meModal'); renderProfiles(); showForm(false); $('profModal').classList.add('on'); };
 }
@@ -2253,7 +2262,7 @@ function puzzleMove(m){
         P.overNote=(P.goal==='mx'?`이건 ${pzCatName(z.lp)}${hasJong(pzCatName(z.lp))?'이었':'였'}어요! · `:'')+`${stName(st)} ${n}/${st.items.length}`+(full?` · ${stName(st)} 완료!`:'');
         P.msg=(P.failed?'완료! 다음엔 한 번에 풀어 봐요. ':'정답! ')+(isPt(P.goal)?`이게 바로 ${PT[ptKey(P.goal)][0]}! `:P.goal==='mx'?`이건 ${pzCatName(z.lp)}! `:'')+`수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+` · ${stName(st)} ${n}/${st.items.length}`+(full?` ${stName(st)} 완료!`:'');
         if(full&&!P.failed) celebrate(40);
-        if(full){ pathMark('s:'+stageKey()+':'+P.stg); if(P.goal==='mx'){ const S=allStars(), u=st.band; P.overNote+=` · ${starTxt(S[P.stg])} · `+(chDone(S,u)?`${u+1}장 그림 완성! ${PIECE_SETS.find(x=>x[2].ch===u)[1]} 기물이 열렸어요!`:'그림 조각 하나를 열었어요!'); } if(fromPath){ P.pathBack=true; P.overNote+=' · 오늘 화면에서 확인해요'; } }
+        if(full){ pathMark('s:'+stageKey()+':'+P.stg); if(P.goal==='mx'){ const S=allStars(), u=st.band; P.overNote+=` · ${starTxt(S[P.stg])} · `+(chDone(S,u)?`${u+1}장 그림 완성! ${PIECE_SETS.find(x=>x[2].ch===u)[1]} 판이 열렸어요!`:'그림 조각 하나를 열었어요!'); } if(fromPath){ P.pathBack=true; P.overNote+=' · 오늘 화면에서 확인해요'; } }
       } else if(P.src==='rev'){
         const R=P.rev, nm=pzCatName(z.lp); R.res[R.i]=P.failed?2:1;
         const when=P.failed?'10분 뒤':fmtIv(P.nextIv)+' 후';
