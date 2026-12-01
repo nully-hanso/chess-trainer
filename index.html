@@ -14,16 +14,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <title>체스 첫걸음 — 초보자 트레이너</title>
-<!-- 시작 그림(로딩 화면): 이번 세션에 아직 안 봤으면 하늘색 가림막을 먼저 깔고 splash.js를 불러요.
-     splash.js가 그림과 진짜 진행 막대를 올리고, 끝나면(또는 그림을 못 읽으면) 가림막을 걷어요. -->
+<!-- 시작 그림(로딩 화면): 앱을 새로 열 때마다(프로필을 바꿔 다시 읽는 건 빼고), 그리고 30분 넘게 뒤에 있다 돌아올 때
+     하늘색 가림막을 먼저 깔고 splash.js를 불러요. splash.js가 그림과 진짜 진행 막대를 올리고 끝나면 가림막을 걷어요. -->
 <style>html.cs-splash::after{content:"";position:fixed;inset:0;z-index:2147483600;background:#BFDDEB}</style>
 <script>
 (function(){
-  try{ if(sessionStorage.getItem('csSplashSeen')==='1') return; }catch(e){ return; }
-  var root=document.documentElement, off=function(){ root.classList.remove('cs-splash'); };
-  root.classList.add('cs-splash');
-  var s=document.createElement('script'); s.src='splash.js?v=53'; s.onerror=off; document.head.appendChild(s);
-  setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
+  var root=document.documentElement;
+  function show(){
+    if(document.querySelector('.cs-splash-layer')) return;
+    var off=function(){ root.classList.remove('cs-splash'); };
+    root.classList.add('cs-splash');
+    var s=document.createElement('script'); s.src='splash.js?v=54'; s.onerror=off; document.head.appendChild(s);
+    setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
+  }
+  var reload=false;
+  try{ var nv=performance.getEntriesByType('navigation')[0]; reload=nv&&nv.type==='reload'&&sessionStorage.getItem('csSplashSeen')==='1'; }catch(e){}
+  if(!reload) show();
+  var hidAt=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden) hidAt=Date.now();
+    else if(hidAt&&Date.now()-hidAt>30*60e3){ hidAt=0; show(); }
+  });
 })();
 </script>
 <style>
