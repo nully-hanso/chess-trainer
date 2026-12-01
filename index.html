@@ -118,6 +118,11 @@
   .muted{font-size:14px;color:var(--muted)}
   /* board */
   .board{grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);display:grid;height:var(--bs);width:var(--bs);position:relative;border:10px solid var(--wood);border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 1px var(--wood-d),0 7px 0 var(--wood-d),0 16px 30px rgba(70,45,20,.28);background:var(--wood)}
+  .board,.stb{border-color:transparent;border-width:var(--fw,10px);background:var(--fr,var(--wood));background-origin:border-box}
+  .board{background:var(--par,none) 0 0/calc(var(--fw,10px) * 2) var(--fw,10px) round,var(--fr,var(--wood));background-origin:border-box}
+  .board::before,.board::after{content:"";position:absolute;z-index:6;pointer-events:none;width:calc(var(--fw,0px) * 2.8);height:calc(var(--fw,0px) * 2.8);top:calc(var(--fw,0px) * -2.4);background:var(--ck1) center bottom/contain no-repeat;filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
+  .board::before{left:calc(var(--fw,0px) * -1.9)}
+  .board::after{right:calc(var(--fw,0px) * -1.9);background-image:var(--ck2)}
   .board[data-edge=bottom]{border-bottom-color:var(--amber)}
   .board[data-edge=top]{border-top-color:var(--amber)}
   .matbox{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border-radius:16px;padding:6px 12px;animation:pop .25s;background:var(--card);box-shadow:var(--sh)}
@@ -462,6 +467,9 @@
   .pic .tile:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;opacity:1}
   .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .set{border:0;border-radius:var(--r-s);background:var(--paper2);padding:8px 4px 8px;display:grid;justify-items:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
+  #bpModal{z-index:60}
+  .bp-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:34px 0 14px}
+  #bpBoard{--bs:min(calc(100vw - 150px),420px,calc(100svh - 300px));pointer-events:none;flex:none}
   .bsw{position:relative;width:60px;height:60px;border-radius:9px;padding:6px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
   .bsw>i{display:block;width:100%;height:100%;border-radius:3px;background:conic-gradient(var(--d) 0 25%,var(--l) 0 50%,var(--d) 0 75%,var(--l) 0) 0 0/50% 50%}
   .bsw .g{position:absolute;right:-8px;bottom:-4px;width:34px;height:40px;background:var(--img) center bottom/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
@@ -944,6 +952,12 @@
 </div></div>
 
 <!-- 별 모으는 법 -->
+<div class="modal" id="bpModal"><div class="sheet bp-sheet">
+  <div class="sheet-head"><h2 id="bpTitle"></h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="bp-row"><button class="iconbtn" id="bpPrev" aria-label="이전 판"><svg class="ic" style="transform:scaleX(-1)"><use href="#i-next"/></svg></button><div class="board" id="bpBoard"></div><button class="iconbtn" id="bpNext" aria-label="다음 판"><svg class="ic"><use href="#i-next"/></svg></button></div>
+  <p class="lead" id="bpNote" style="text-align:center"></p>
+  <button class="btn primary big" id="bpUse" style="width:100%">이 판 쓰기</button>
+</div></div>
 <div class="modal" id="starModal"><div class="sheet">
   <div class="sheet-head"><h2>★ 별 모으는 법</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <p class="lead">별은 <b>퍼즐 탭의 ‘섞어 풀기’</b>에서 얻어요. 한 단계(10문제)를 다 풀면 별을 받아요.</p>
@@ -1806,17 +1820,23 @@ const setNeed=([,,c])=>c.ch!=null?`${c.ch+1}장 그림 완성`:`★ ${c.st}개`;
 // 체스판 테마: 칸 색(l 밝은 칸, d 어두운 칸), 테두리 무늬(fr), 테두리 아래 턱(wd), 좌표 글자색(cl·cd). 기물은 늘 기본 모양
 const BOARD_THEMES={
   classic:{l:'#FFF5DC',d:'#7FC6A8',fr:'#9E653A',wd:'#6B4222',cl:'#6b4423',cd:'#fff'},
-  animal:{l:'#F6F2D2',d:'#9DCB72',fr:'repeating-linear-gradient(90deg,#8A5A33 0 16px,#7A4E2B 16px 18px)',wd:'#5E3B1E',cl:'#5d6b2a',cd:'#fff'},
-  candy:{l:'#FFF1F6',d:'#F4A3C3',fr:'repeating-linear-gradient(45deg,#FF7FB0 0 9px,#FFF4F8 9px 18px)',wd:'#C9497F',cl:'#B4396E',cd:'#7A1E47'},
-  brick:{l:'#FFF4C4',d:'#7FB5EE',fr:'radial-gradient(circle,#FF8A7E 3px,rgba(0,0,0,.18) 3.6px,transparent 4.4px) 0 0/14px 14px,#E2453A',wd:'#A42C23',cl:'#8a6a12',cd:'#fff'},
-  train:{l:'#EFE8D7',d:'#A6B2BE',fr:'repeating-linear-gradient(45deg,#3E4C5C 0 9px,#FFC93C 9px 18px)',wd:'#25303C',cl:'#56616d',cd:'#fff'},
+  animal:{l:'#F6F2D2',d:'#9DCB72',fr:'linear-gradient(#A8D27B,#7DB257)',wd:'#4F7A30',cl:'#5d6b2a',cd:'#fff'},
+  candy:{l:'#FFF1F6',d:'#F4A3C3',fr:'repeating-linear-gradient(45deg,#FFC2DA 0 12px,#FFE3EE 12px 24px)',wd:'#C9497F',cl:'#B4396E',cd:'#7A1E47'},
+  brick:{l:'#FFF4C4',d:'#7FB5EE',fr:'radial-gradient(circle,rgba(255,255,255,.25) 2px,transparent 2.6px) 0 0/12px 12px,#E2453A',wd:'#A42C23',cl:'#8a6a12',cd:'#fff'},
+  train:{l:'#EFE8D7',d:'#A6B2BE',fr:'repeating-linear-gradient(90deg,#8B6A4A 0 6px,#6E5238 6px 22px)',wd:'#3B2B1C',cl:'#56616d',cd:'#fff'},
   space:{l:'#DEE5FB',d:'#7E8BD2',fr:'radial-gradient(#fff 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(#FFE38A 1px,transparent 1.6px) 6px 7px/13px 13px,#262C5E',wd:'#141938',cl:'#3c4795',cd:'#fff'},
-  chef:{l:'#FFFFFF',d:'#F3A6A2',fr:'repeating-linear-gradient(0deg,rgba(214,64,64,.6) 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,rgba(214,64,64,.6) 0 6px,transparent 6px 12px),#fff',wd:'#A93434',cl:'#a93434',cd:'#6e1d1d'},
-  yi:{l:'#E7F3F8',d:'#6EA8C9',fr:'repeating-linear-gradient(90deg,#7B4A26 0 18px,#653C1E 18px 20px)',wd:'#45270F',cl:'#2f6a8c',cd:'#fff'},
+  chef:{l:'#FFFFFF',d:'#F3A6A2',fr:'repeating-linear-gradient(0deg,rgba(214,64,64,.35) 0 7px,transparent 7px 14px),repeating-linear-gradient(90deg,rgba(214,64,64,.35) 0 7px,transparent 7px 14px),#FFF8F0',wd:'#A93434',cl:'#a93434',cd:'#6e1d1d'},
+  yi:{l:'#E7F3F8',d:'#6EA8C9',fr:'repeating-linear-gradient(90deg,#8A5530 0 22px,#734424 22px 24px)',wd:'#45270F',cl:'#2f6a8c',cd:'#fff'},
 };
+// 판 테마 CSS: 칸 색·테두리 무늬, 테두리를 두르는 테마 친구들(폰), 위 두 모서리에 앉은 킹. 미리 보기 판은 .th-키 로 따로 칠해요
+function boardThemeCss(){ let css='';
+  const vars=(k,B,full)=>`--light:${B.l};--dark:${B.d};--wood:${B.wd};--wood-d:${B.wd};--fr:${B.fr};--cl:${B.cl};--cd:${B.cd};`+(full&&k!=='classic'?`--fw:clamp(16px,calc(var(--bs) / 18),30px);--par:url(pieces/${k}/deco.webp);--ck1:url(pieces/${k}/deco-wk.webp);--ck2:url(pieces/${k}/deco-bk.webp);`:'--fw:10px;--par:none;--ck1:none;--ck2:none;');
+  for(const k in BOARD_THEMES) css+=`[data-bt=${k}] .board{${vars(k,BOARD_THEMES[k],1)}}[data-bt=${k}] .stb{${vars(k,BOARD_THEMES[k],0)}}`;
+  for(const k in BOARD_THEMES) css+=`.board.th-${k}{${vars(k,BOARD_THEMES[k],1)}}`;
+  return css+'.sq.light .coord{color:var(--cl,#6b4423)}.sq.dark .coord{color:var(--cd,#fff)}'; }
 function applyPieceSet(){ // 고른 테마의 판 꾸미기(기물은 기본 모양 그대로)
-  const k=store.get('pieceset','classic'), B=BOARD_THEMES[k]||BOARD_THEMES.classic;
-  let css=`.board,.stb{--light:${B.l};--dark:${B.d};--wood:${B.wd};--wood-d:${B.wd};border-color:transparent;background:${B.fr};background-origin:border-box}.sq.light .coord{color:${B.cl}}.sq.dark .coord{color:${B.cd}}`;
+  const k=store.get('pieceset','classic'); document.documentElement.dataset.bt=BOARD_THEMES[k]?k:'classic';
+  const css=boardThemeCss();
   let el=$('pieceSetCss'); if(!el){ el=document.createElement('style'); el.id='pieceSetCss'; document.head.appendChild(el); } el.textContent=css;
   for(const pose of ['wave','cheer','think']) document.documentElement.style.setProperty('--g-'+pose,`url(${guide(pose)})`);
 }
@@ -1879,6 +1899,17 @@ function renderPath(){
   $('rewards').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{ const g=+b.dataset.lock, pv=stages('mx')[g-1]; toast(`앞 조각(${pv.label}단계)을 먼저 끝내면 열려요`); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); });
   $('rewards').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.st; PSEL='mx'+Math.floor(i/MX_PER); fromPath=true; showTab('puzzle'); openStageOf('mx',i); updateBack(); });
 }
+// 판 미리 보기: 잠긴 판도 볼 수 있어요. 열린 판은 여기서 바로 써요
+function boardPreview(k){
+  const x=PIECE_SETS.find(y=>y[0]===k), S=allStars(), stars=S.reduce((a,b)=>a+b,0), op=setOpen(x,S), cur=store.get('pieceset','classic')===k;
+  $('bpTitle').textContent=`${x[1]} 판`;
+  const el=$('bpBoard'); el.className='board th-'+k; el._sqs=null; drawBoard(el,{s:parseFEN('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3'),sel:-1});
+  $('bpNote').textContent=op?(cur?'지금 쓰고 있는 판이에요.':'이 판을 쓰면 길잡이 친구도 바뀌어요.'):(x[2].ch!=null?`${setNeed(x)}하면 열려요!`:`별 ${x[2].st}개를 모으면 열려요. 지금 ${stars}개!`);
+  const go=$('bpUse'); go.hidden=!op||cur; go.onclick=()=>{ store.set('pieceset',k); applyPieceSet(); closeModal('bpModal'); renderMe(); renderPath(); renderLessonList(); renderPuzzleList(); toast(`${x[1]} 판으로 바꿨어요!`); };
+  $('bpPrev').onclick=()=>boardPreview(PIECE_SETS[(PIECE_SETS.indexOf(x)+PIECE_SETS.length-1)%PIECE_SETS.length][0]);
+  $('bpNext').onclick=()=>boardPreview(PIECE_SETS[(PIECE_SETS.indexOf(x)+1)%PIECE_SETS.length][0]);
+  openModal('bpModal');
+}
 // ----- 내 기록: 등급, 통계, 체스판, 배지, 하루 새 진도 -----
 function renderMe(){
   const S=allStars(), stars=S.reduce((a,b)=>a+b,0), tiles=S.filter(x=>x).length, rk=rankOf(S), cur=store.get('pieceset','classic'), got=store.get('badges',{});
@@ -1895,9 +1926,7 @@ function renderMe(){
     `<p class="sub">판을 바꾸면 길잡이 친구도 그 테마로 바뀌어요(기본은 곰). 판 위의 기물은 언제나 기본 모양이에요.</p>`+
     `<h3>배지 ${BADGES().filter(b=>got[b[0]]).length}/${BADGES().length}</h3><div class="badges">${BADGES().map(([k,nm,d,img])=>`<div class="bdg${got[k]?'':' lock'}"><span style="--img:url(img/ui/${img}.png)"></span><b>${nm}</b><small>${d}</small></div>`).join('')}</div>`+
     `<h3>하루 새 진도 목표</h3><p class="sub">하루에 끝낼 레슨이나 퍼즐 단계 수예요.</p><div class="seg small" id="meDaily"></div>`;
-  $('meBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{ const x=PIECE_SETS.find(y=>y[0]===b.dataset.set);
-    if(!setOpen(x,S)) return toast(x[2].ch!=null?`${setNeed(x)}하면 열려요!`:`별 ${x[2].st}개를 모으면 열려요. 지금 ${stars}개!`);
-    store.set('pieceset',x[0]); applyPieceSet(); renderMe(); renderPath(); renderLessonList(); renderPuzzleList(); toast(`${x[1]} 판으로 바꿨어요!`); });
+  $('meBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>boardPreview(b.dataset.set));
   segButtons($('meDaily'),[[1,'1개'],[2,'2개'],[3,'3개'],[5,'5개']],dailyGoal(),v=>{ store.set('pathprefs',{daily:v}); renderMe(); renderPath(); },'small');
   $('meSwitch').onclick=()=>{ closeModal('meModal'); renderProfiles(); showForm(false); $('profModal').classList.add('on'); };
 }
