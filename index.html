@@ -24,7 +24,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=59'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=60'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -481,6 +481,9 @@
   .pic{position:relative;aspect-ratio:3/2;border-radius:var(--r-s);overflow:hidden;background:var(--img) center/cover;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);box-shadow:0 0 0 2px var(--line)}
   .pic .tile{padding:0;margin:0;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none;background:rgba(235,221,196,.86);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);border:1.5px solid #FDF3E1;display:grid;place-items:center;font:400 15px var(--display);color:#8C6A3E;transition:opacity .6s}
   .pic .tile.on{opacity:0}
+  .pic.vid{aspect-ratio:16/9} /* Flow 영상이 16:9라서 그림판도 맞춰요 */
+  .pic>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.pic.vid .tile{position:relative}
+  .pic.vid .tile.gray{background:none;-webkit-backdrop-filter:grayscale(1) contrast(.9);backdrop-filter:grayscale(1) contrast(.9)} /* 흑백 조각도 영상 위에서 흑백으로 움직여요 */
   .pic .tile.lock{color:#B79B73;cursor:default}.pic .tile.lock .ic{width:22px;height:22px}
   .pic .tile.nope{animation:nope .35s}
   @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -1918,6 +1921,7 @@ function stageStars(st){ const d=pzDone(), v=st.items.map(x=>d[x.lp.id]||0); if(
 const allStars=()=>stages('mx').map(stageStars);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // 장마다 그림 한 장(6조각). 그림을 완성하면 같은 느낌의 체스판이 열려요
+const PIC_VID={kingdom:1}; // 그림을 다 맞추면 반복 재생하는 영상이 있는 장(img/ui/pic-<이름>.mp4)
 const CH_PIC=[['kingdom','체스 왕국'],['brick','블록 마을'],['train','기차 나라'],['chef','요리 축제'],['yi','이순신 장군의 바다']];
 // 테마(체스판 + 길잡이 친구): [키, 이름, 여는 조건] 조건은 {ch:장 번호} 또는 {st:별 수}. 판 색은 BOARD_THEMES, 길잡이 그림은 pieces/<키>/wk.webp 처럼
 const PIECE_SETS=[['classic','기본',{}],['animal','동물',{ch:0}],['candy','사탕',{st:20}],['brick','블록',{ch:1}],['train','기차',{ch:2}],['space','우주',{st:45}],['chef','요리사',{ch:3}],['yi','이순신',{ch:4}]];
@@ -2009,7 +2013,7 @@ function renderPath(){
   const chSet=v=>PIECE_SETS.find(x=>x[2].ch===v);
   const c3=T.filter(x=>x===3).length, gray=T.filter(x=>x&&x<3).length;
   $('rewards').innerHTML=`<div class="rw"><div class="rw-h"><h2>${u+1}장 그림${n===T.length?' · '+pnm:''}</h2><b>${n}/${T.length}조각${n?` · 색 ${c3}/${T.length}`:''}</b></div>`+
-    `<div class="pic" style="--img:url(img/ui/pic-${pk}.webp)">${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i];
+    (()=>{ const vid=n===T.length&&PIC_VID[pk]&&!RM(); return `<div class="pic${vid?' vid':''}" style="--img:url(img/ui/pic-${pk}.webp)">`+(vid?`<video src="img/ui/pic-${pk}.mp4" poster="img/ui/pic-${pk}.webp" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`:''); })()+`${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i];
       return x===3?`<button class="tile on" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 별 3개, 다시 풀기"></button>`
         :x?`<button class="tile gray" data-st="${u*MX_PER+i}" style="--bp:${i%3*50}% ${Math.floor(i/3)*100}%" aria-label="퍼즐 ${st.label}단계 별 ${x}개, 별 3개에 도전"><span class="tst">${starTxt(x)}</span></button>`
         :(u*MX_PER+i)>0&&!S[u*MX_PER+i-1]?`<button class="tile lock" data-lock="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 잠김, 앞 단계를 먼저 끝내요">${IC('lock')}</button>`
