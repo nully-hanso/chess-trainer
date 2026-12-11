@@ -24,7 +24,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=56'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=57'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -520,6 +520,18 @@
   .bwrap{position:relative;width:var(--bs);height:var(--bs);flex:none;align-self:center}
   .bover{position:absolute;inset:10px;z-index:8;display:grid;background:rgba(47,39,33,.42);border-radius:6px}
   .bover[hidden]{display:none}
+  .mklegend{margin:6px 2px 0;font-size:14px;color:var(--muted)}.mklegend .r{color:#e5484d}.mklegend .g{color:#2f9e44}.mklegend .y{color:#c98f00}
+  .board>svg.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;animation:mk-in .4s .45s both}
+  @keyframes mk-in{from{opacity:0}to{opacity:1}}
+  .marks line{stroke-width:.15;stroke-linecap:round}.marks .hd{stroke:none}
+  .marks line.chk{stroke:#e5484d}.marks .hd.chk{fill:#e5484d}
+  .marks line.grd{stroke:#e5484d;stroke-width:.08;stroke-dasharray:.16 .12;opacity:.75}.marks .hd.grd{fill:#e5484d;opacity:.75}
+  .marks line.my{stroke:#2f9e44}.marks .hd.my{fill:#2f9e44}
+  .marks line.opp{stroke:#7a8aa0;stroke-width:.1;opacity:.7}.marks .hd.opp{fill:#7a8aa0;opacity:.7}
+  .marks .xx{stroke:#e5484d;stroke-width:.11;stroke-linecap:round}
+  .marks .ring{fill:rgba(255,200,40,.28);stroke:#f5b400;stroke-width:.07;animation:mk-ring 1.2s .6s 2}
+  @keyframes mk-ring{50%{stroke-width:.16;fill:rgba(255,200,40,.5)}}
+  @media (prefers-reduced-motion:reduce){ .board>svg.marks,.marks .ring{animation:none} }
   .bover-card{background:var(--card);border-radius:var(--r);box-shadow:0 10px 40px rgba(0,0,0,.3);padding:22px 24px;width:min(86%,380px)}
   .bover-card h2{margin:0 0 4px;font-size:28px}
   .bover-card p{margin:0 0 16px;color:var(--muted)}
@@ -845,6 +857,7 @@
         <div class="actions">
           <button class="btn" id="pHint"><svg class="ic"><use href="#i-hint"/></svg>힌트</button>
           <button class="btn" id="pReset"><svg class="ic"><use href="#i-reset"/></svg>다시</button>
+          <button class="btn" id="pReplay" hidden><svg class="ic"><use href="#i-play"/></svg>다시 보기</button>
           <button class="btn primary" id="pNext">다음<svg class="ic"><use href="#i-next"/></svg></button>
         </div>
         <div id="pLink"></div>
@@ -1643,10 +1656,48 @@ function drawBoard(el,ctx){
     d.prepend(...before); if(pcs[vi]&&pcs[vi].parentNode!==d) d.append(pcs[vi]); d.append(...after);
     d.onclick=()=>boardClick(ctx,sq);
   }
+  drawMarks(el,ctx);
   el._spare=pool; // 잡힌 기물 요소는 사라지는 애니메이션에 다시 써요
   const A=animateBoard(el,ctx);
   el._spare=null;
   if(A&&A.fresh&&typeof sfx==='function') sfx(A.caps.length?'cap':'move',(A.flipped?320:0)+A.dur*.85,!ctx.noCheck&&inCheck(ctx.s,ctx.s.turn));
+}
+// 판 위 표시(화살표 · X · 반짝임): ctx.marks={arrows:[{from,to,c}],xs:[sq],rings:[sq]}
+function drawMarks(el,ctx){
+  let sv=el.querySelector(':scope>svg.marks'); const M=ctx.marks;
+  if(!M){ if(sv) sv.remove(); return; }
+  const key=JSON.stringify(M)+ctx.flip; if(sv&&sv.dataset.k===key) return;
+  if(!sv){ sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('class','marks'); sv.setAttribute('viewBox','0 0 8 8'); el.appendChild(sv); }
+  sv.dataset.k=key;
+  const xy=sq=>{ const v=ctx.flip?63-sq:sq; return [(v&7)+.5,(v>>3)+.5]; };
+  const arr=a=>{ const [x1,y1]=xy(a.from),[x2,y2]=xy(a.to),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,ex=x2-ux*.32,ey=y2-uy*.32;
+    return `<line class="${a.c}" x1="${x1+ux*.2}" y1="${y1+uy*.2}" x2="${ex}" y2="${ey}"/><path class="${a.c} hd" d="M${x2-ux*.12} ${y2-uy*.12}L${ex-uy*.22-ux*.1} ${ey+ux*.22-uy*.1}L${ex+uy*.22-ux*.1} ${ey-ux*.22-uy*.1}Z"/>`; };
+  sv.innerHTML=(M.rings||[]).map(q=>{ const [x,y]=xy(q); return `<circle class="ring" cx="${x}" cy="${y}" r=".44"/>`; }).join('')
+    +(M.xs||[]).map(q=>{ const [x,y]=xy(q); return `<path class="xx" d="M${x-.2} ${y-.2}L${x+.2} ${y+.2}M${x+.2} ${y-.2}L${x-.2} ${y+.2}"/>`; }).join('')
+    +(M.arrows||[]).map(arr).join('');
+}
+// 퍼즐 풀이 뒤 '왜 맞았는지' 표시: 메이트면 체크하는 기물→킹, 킹이 못 가는 칸 X와 그 칸을 막는 기물; 아니면 내 수순과 얻은 기물
+function solveMarks(s0,played,mate){
+  const M={arrows:[],xs:[],rings:[]};
+  if(mate){
+    let s=s0; for(const m of played) s=make(s,m);
+    const lose=s.turn, win=other(lose), K=kingSq(s,lose), noK={...s,b:s.b.slice()}; noK.b[K]=null;
+    const solo=i=>{ const t={...s,b:s.b.map((p,j)=>j===i||!p||colorOf(p)===lose?p:null)}; t.b[K]=null; return t; };
+    const mine=[...Array(64).keys()].filter(i=>s.b[i]&&colorOf(s.b[i])===win);
+    for(const i of mine) if(attacked(solo(i),K,win)) M.arrows.push({from:i,to:K,c:'chk'});
+    const kr=K>>3,kf=K&7;
+    for(let dr=-1;dr<=1;dr++) for(let df=-1;df<=1;df++){ const r=kr+dr,f=kf+df; if((!dr&&!df)||r<0||r>7||f<0||f>7) continue;
+      const q=r*8+f; if(s.b[q]&&colorOf(s.b[q])===lose) continue; // 내 기물이 막은 칸은 표시 안 함
+      if(!attacked(noK,q,win)) continue; M.xs.push(q);
+      const g=mine.find(i=>i!==q&&!M.arrows.some(a=>a.from===i)&&attacked(solo(i),q,win));
+      if(g!=null&&!M.arrows.some(a=>a.from===g)) M.arrows.push({from:g,to:q,c:'grd'}); }
+  } else {
+    let s=s0; const me=s0.turn;
+    for(const m of played){ const t=s.turn===me;
+      if(t&&(s.b[m.to]||m.ep)) M.rings.push(m.ep?m.to:m.to);
+      M.arrows.push({from:m.from,to:m.to,c:t?'my':'opp'}); s=make(s,m); }
+  }
+  return M;
 }
 // ----- 기물 움직임 애니메이션 -----
 // 판을 다시 그릴 때마다 직전 판과 비교해서, 바뀐 칸이 몇 개뿐이면(= 한 수) 기물이 원래 칸에서 미끄러져 오게 해요.
@@ -2147,7 +2198,7 @@ function toZ(lp,review){
 function loadZ(z){
   clearTimeout(P.timer); P.z=z;
   const s0=parseFEN(z.fen), side=z.pre?other(s0.turn):s0.turn;
-  Object.assign(P,{s:s0,side,flip:side==='b',left:z.n||0,li:0,sel:-1,last:null,hint:null,hintLv:0,busy:!!z.pre,done:false,tone:'',failed:false,delta:null,t0:Date.now(),wrongs:0,played:[],mat:null,s0:s0,alt:''});
+  clearTimeout(P.rpT); Object.assign(P,{marks:null,fin:null,s:s0,side,flip:side==='b',left:z.n||0,li:0,sel:-1,last:null,hint:null,hintLv:0,busy:!!z.pre,done:false,tone:'',failed:false,delta:null,t0:Date.now(),wrongs:0,played:[],mat:null,s0:s0,alt:''});
   P.msg=z.pre?'상대가 둡니다…':(z.type==='mate'?'메이트할 수 있는 수를 찾아보세요. 체크 → 잡기 → 위협 순으로 후보를 살펴봐요.':'후보 수를 찾아보세요.');
   P.stage={s:P.s,last:null}; P.render();
   if(z.pre) P.timer=setTimeout(()=>{
@@ -2300,9 +2351,11 @@ P.render=()=>{
     if(el.dataset.k!==key){ el.dataset.k=key; el.innerHTML=P.done?esc(g):peekHTML(g); } }
   $('pStoryBtn').hidden=!['m1','m2','mat','mix'].includes(P.goal); // 설명 묶음이 있는 문제 모음에서만
   $('pNext').classList.toggle('primary',!!P.done);
+  if(P.done&&P.pathBack) $('pNext').innerHTML='오늘로'+IC('next');
+  $('pReplay').hidden=!P.done||!P.fin; $('pReset').hidden=!!P.done&&!!P.fin; $('pHint').hidden=!!P.done&&!!P.fin;
   $('pTurn').textContent=P.side==='w'?'백 차례':'흑 차례'; $('pTurn').className='turn '+P.side;
   $('pMsg').textContent=P.msg; $('pMsg').className='msg '+(P.tone||'');
-  $('pMat').innerHTML=P.done&&P.mat?matBoxHTML(P.mat.r,P.mat.mate):'';
+  $('pMat').innerHTML=P.done&&P.mat?matBoxHTML(P.mat.r,P.mat.mate)+(P.marks?`<p class="mklegend">${P.mat.mate?'<b class="r">빨간 화살표</b> 킹을 공격하는 기물 · <b class="r">✕</b> 킹이 도망갈 수 없는 칸':'<b class="g">초록 화살표</b> 내가 둔 수 · <b class="y">노란 동그라미</b> 얻은 기물'}</p>`:''):'';
   P.showTurn=!P.done&&!P.over;
   const ov=$('pOver');
   if(P.over&&P.view==='play'){ ov.hidden=false;
@@ -2377,7 +2430,7 @@ function puzzleMove(m){
       const sv=store.get('solved',{}); sv[z.title]=true; store.set('solved',sv);
       const st=stages(P.goal)[P.stg]; if(st&&st.basic){ const n=stageProg(st,pzDone(),sv); P.overNote=`입문 ${n}/${st.items.length}`; P.msg+=` · 입문 ${n}/${st.items.length}`+(n>=st.items.length?' 입문 완료! 다음 단계로 가 봐요.':''); }
     }
-    P.over={kind:'done'}; P.ghost=null; P.render(); checkBadges(); return;
+    P.ghost=null; P.marks=solveMarks(P.s0,P.played,mate); P.fin={s:P.s,last:P.last}; P.render(); checkBadges(); return;
   }
   P.ghost=null;
   P.msg=''+mv+' 좋아요! 상대의 응수를 보세요…'; P.tone='ok'; P.busy=true; P.render();
@@ -2497,6 +2550,14 @@ setInterval(()=>{
 },1000);
 document.addEventListener('click',e=>{ if(e.target.closest('.btn[data-wait]')){ e.stopImmediatePropagation(); e.preventDefault(); toast('힌트는 90초 동안 스스로 생각해 보거나, 5번 틀린 다음에 쓸 수 있어요.'); } },true);
 $('pReset').onclick=()=>loadZ(P.z);
+// 정답 수순을 시작 자리부터 한 수씩 다시 보여 주고, 끝나면 '왜 맞았는지' 표시를 다시 그려요
+$('pReplay').onclick=()=>{
+  if(!P.fin) return; clearTimeout(P.rpT); const mk=P.marks, ms=P.played.slice(); let i=0;
+  P.marks=null; P.s=P.s0; P.last=null; P.render();
+  const step=()=>{ if(i<ms.length){ const m=ms[i++]; P.s=make(P.s,m); P.last=m; P.render(); P.rpT=setTimeout(step,900); }
+    else { P.marks=mk; P.s=P.fin.s; P.last=P.fin.last; P.render(); } };
+  P.rpT=setTimeout(step,600);
+};
 $('pNext').onclick=()=>{
   if(P.pathBack&&P.done) return backToPath();
   if(P.src==='inf') return nextInf();
