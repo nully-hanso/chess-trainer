@@ -24,7 +24,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=58'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=59'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -1198,11 +1198,6 @@ function materialOf(s0,moves){
   const sum=a=>a.reduce((x,p)=>x+VAL[p],0);
   return {gained,lost,promo,back,backPiece,me,net:sum(gained)-sum(lost)+promo-back};
 }
-function lineMaterial(fen,pre,line){
-  let s=parseFEN(fen); if(pre) s=make(s,findMove(s,pre));
-  const s0=s,ms=[]; for(const u of line){ const m=findMove(s,u); if(!m) break; ms.push(m); s=make(s,m); }
-  return materialOf(s0,ms);
-}
 function materialText(r){
   const nm=a=>a.map(p=>`${PNAME[p]}(${VAL[p]})`).join('+'), parts=[];
   if(r.gained.length) parts.push('얻은 기물 '+nm(r.gained));
@@ -1698,7 +1693,7 @@ function solveMarks(s0,played,mate){
   } else {
     let s=s0; const me=s0.turn;
     for(const m of played){ const t=s.turn===me;
-      if(t&&(s.b[m.to]||m.ep)) M.rings.push(m.ep?m.to:m.to);
+      if(t&&(s.b[m.to]||m.ep)) M.rings.push(m.ep?m.to+(s.turn==='w'?8:-8):m.to);
       M.arrows.push({from:m.from,to:m.to,c:t?'my':'opp',n:M.arrows.length+1}); s=make(s,m); }
   }
   return M;
@@ -3176,7 +3171,7 @@ function gClockPaint(){
 let gTickAt=Date.now();
 setInterval(()=>{ const now=Date.now(), dt=now-gTickAt; gTickAt=now; const k=G.g&&G.g.clock;
   if(!k||G.done||G.rev) return;
-  if(document.hidden||!$('v-play').classList.contains('on')){ k.at+=dt; return; } // 대국 화면을 떠나 있으면 시계도 멈춰요
+  if(document.hidden||dt>2000||!$('v-play').classList.contains('on')){ k.at+=dt; return; } // 대국 화면을 떠나 있거나 앱이 멈춰 있던 동안(iPad 백그라운드·잠금: 2초 넘는 틈)은 시계도 멈춰요
   gClockPaint();
   if(gLeft(G.s.turn)<=0){ const c=G.s.turn; k[c]=0; gFinish(other(c),`${gPlayer(c).name}의 시간이 다 돼서`); }
 },200);
@@ -3382,10 +3377,16 @@ function gTryMove(m){
   if(++T.n>=2) return gTryEnd(null,false);
   G.msg='음, 더 좋은 수가 있어요. 한 번 더 찾아볼까요?'; G.tone='bad'; sfx('bad'); G.render();
 }
+// 아직 두지 않은 수를 아이 말로: "나이트를 e5에서 잡는 수"
+function kidBest(s,m){
+  const p=s.b[m.from].toLowerCase(), q=sqName(m.to);
+  if(p==='k'&&Math.abs(m.to-m.from)===2) return '캐슬링하는 수';
+  return `${josa(PNAME[p],'을','를')} ${q}`+((s.b[m.to]||m.ep)?'에서 잡는 수':(/[36]$/.test(q)?'으로':'로')+' 옮기는 수');
+}
 function gTryEnd(m,ok){
   const R=G.rev, T=R.try, s0=G.s, best=m||findMove(s0,T.k.best), w=keyWhy(s0,T.played,best,T.k);
   G.s=make(s0,best); G.last=best; R.try=null; G.done=true;
-  G.msg=(ok?'맞아요! ':`정답은 ${kidMv(san(s0,best))} `)+w.good+` 실제로 둔 ${R.hist[T.k.i]}는요? ${w.bad}`+(R.keys[T.j+1]?' 다음 장면도 눌러 봐요!':'');
+  G.msg=(ok?'맞아요! ':`정답은 ${san(s0,best)}, ${kidBest(s0,best)}예요. `)+w.good+` 실제로 둔 ${R.hist[T.k.i]}는요? ${w.bad}`+(R.keys[T.j+1]?' 다음 장면도 눌러 봐요!':'');
   G.tone='ok'; if(ok){ sfx('win'); celebrate(20); } G.render();
 }
 $('gTryShow').onclick=()=>{ if(G.rev&&G.rev.try) gTryEnd(null,false); };
