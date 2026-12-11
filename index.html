@@ -24,7 +24,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=54'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=55'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -326,6 +326,7 @@
   .sheet input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);outline:none}
   .sheet input:focus{border-color:var(--accent)}
   .sheet.small{width:min(380px,100%)}
+  .promo-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.promo-pick .btn{flex-direction:column;min-height:110px;font-size:17px;gap:2px}.promo-pick .btn i{width:64px;height:64px;background:var(--img) center/contain no-repeat}.promo-pick .first{box-shadow:0 0 0 3px var(--amber),0 4px 0 var(--amber-d)}
   .sheet-head{display:flex;align-items:center;justify-content:space-between;margin:-20px -20px 6px;padding:14px 20px 8px;position:sticky;top:-20px;background:var(--card);z-index:3}
   .sheet-head h2{margin:0}
   .sheet-list{display:flex;flex-direction:column;gap:8px}
@@ -569,6 +570,14 @@
     .play .board{grid-column:1;grid-row:1/-1}
     .play>.panel{grid-column:2;min-width:0;max-width:none;width:auto}.play>.boardcol>*:not(.board){grid-column:2;min-width:0}.play>.boardcol>.bwrap{grid-column:1;grid-row:1/-1}
     .msg{max-height:none}
+    #v-play .gside{flex-wrap:wrap}#v-play .gbtns{width:100%;margin:6px 0 0}#v-play .gbtns .btn{flex:1}#v-play .gbtns .btn span{display:inline}
+    #v-play.clk .gside .gt{display:none}
+    #v-play.clk #gClock{display:flex;flex-direction:column;gap:10px}
+    .gface{display:flex;align-items:center;justify-content:center;min-height:min(17svh,150px);background:var(--card);border-radius:var(--r);box-shadow:var(--sh);color:var(--muted);font:800 clamp(48px,7vw,92px)/1 ui-rounded,"SF Pro Rounded",system-ui;font-variant-numeric:tabular-nums}
+    .gface.on{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--amber),0 4px 0 #1b2333}
+    .gface.low{color:var(--warn)}.gface.on.low{background:var(--warn);color:#fff}
+    #v-play.rev #gRevMoves{display:block;max-height:42svh;overflow:auto;margin:0;padding:10px 14px;background:var(--card);border:0;border-radius:var(--r);box-shadow:var(--sh)}
+    #v-play.rev #gMoves,#v-play.rev #gInfo .mlhead{display:none}
   }
   /* ===== 캐주얼 테마 (design/CASUAL.md) =====
      파란 하늘 바탕 · 크림 패널에 황갈색 테두리 · 아래로 두툼한 '장난감' 턱 · 민트/크림 판과 나무 테두리
@@ -639,6 +648,15 @@
   .gside .av.pc-av{background:#fff var(--img) center/90% no-repeat;box-shadow:0 0 0 2px var(--line)}
   .gside .r{font-family:system-ui;font-weight:700}
   .gside.turnon{background:#FFF3CF;box-shadow:0 0 0 3px var(--amber),0 4px 0 var(--amber-d)}
+  /* 대국: 선수 카드 안의 시계·힌트·무르기, 가운데 큰 시계(가로 화면), 복기 기보 */
+  .gpl{display:contents}
+  #gClock,#gRevMoves,#v-play .gt{display:none}
+  #v-play.clk .gt{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:10px;background:var(--paper2);font:800 19px ui-rounded,"SF Pro Rounded",system-ui;font-variant-numeric:tabular-nums}
+  #v-play .gside.turnon .gt{background:var(--ink);color:#fff}#v-play .gt.low{color:var(--warn)}#v-play .gside.turnon .gt.low{background:var(--warn);color:#fff}
+  .gbtns{display:none;gap:6px;margin-left:8px}.gside.btns .gbtns{display:flex}
+  .gbtns .btn{min-height:44px;min-width:44px;padding:6px 10px;font-size:15px}.gbtns .btn span{display:none}
+  .gbtns .gu[data-n]::after{content:attr(data-n);font:800 12px system-ui;margin-left:2px}
+  #v-play.playing .panel{display:none}
   /* 판 위 카드(문제 시작·정답·대국 끝): 곰이 위에 앉아요 */
   .bover{place-items:center;background:rgba(47,58,83,.38)}
   .bover-card{text-align:center;box-shadow:0 0 0 3px var(--line),0 6px 0 var(--ledge),0 18px 40px rgba(20,40,70,.3)}
@@ -897,14 +915,14 @@
   <section class="view" id="v-play">
     <div class="play">
       <div class="boardcol">
-        <div class="gside" id="gTop"></div>
+        <div class="gside" id="gTop"><div class="gpl"></div><span class="gt"></span><span class="gbtns"><button class="btn gh" aria-label="힌트"><svg class="ic"><use href="#i-hint"/></svg><span>힌트</span></button><button class="btn gu" aria-label="무르기"><svg class="ic"><use href="#i-undo"/></svg><span>무르기</span></button></span></div>
+        <div class="gclock" id="gClock"><div class="gface" id="gClkTop"></div><div class="gface" id="gClkBot"></div></div>
+        <div class="movelist rev gmid" id="gRevMoves" hidden></div>
         <div class="bwrap"><div class="board" id="gBoard"></div><div class="bover" id="gOver" hidden></div></div>
-        <div class="gside" id="gBot"></div>
+        <div class="gside" id="gBot"><div class="gpl"></div><span class="gt"></span><span class="gbtns"><button class="btn gh" aria-label="힌트"><svg class="ic"><use href="#i-hint"/></svg><span>힌트</span></button><button class="btn gu" aria-label="무르기"><svg class="ic"><use href="#i-undo"/></svg><span>무르기</span></button></span></div>
         <div class="msg" id="gMsg"></div>
         <div class="actions" id="gActs">
-          <button class="btn" id="gHint"><svg class="ic"><use href="#i-hint"/></svg>힌트</button>
-          <button class="btn" id="gUndo"><svg class="ic"><use href="#i-undo"/></svg>무르기</button>
-          <button class="btn" id="gMore"><svg class="ic"><use href="#i-more"/></svg>더보기</button>
+          <button class="btn" id="gMore"><svg class="ic"><use href="#i-more"/></svg>더보기 · 기보</button>
         </div>
         <div class="actions" id="gRevActs" style="display:none">
           <button class="btn" id="gRvFirst" aria-label="처음"><svg class="ic"><use href="#i-first"/></svg></button><button class="btn" id="gRvPrev" aria-label="한 수 뒤로"><svg class="ic"><use href="#i-back"/></svg></button>
@@ -933,6 +951,8 @@
             <h3>봇의 실력</h3>
             <div class="seg" id="gLevel"></div>
           </div>
+          <h3>시간</h3><div class="seg" id="gTime"></div>
+          <div id="gIncBox"><h3>한 수 둘 때마다 더해 줄 시간</h3><div class="seg" id="gInc"></div></div>
           <h3>도움 표시</h3><div class="seg" id="gRisk"></div>
           <div class="legend"><span><i class="lg-dot"></i>갈 수 있어요</span><span style="--xc:rgba(201,132,26,.95)"><i class="lg-x"></i>잡힐 수 있어요</span><span style="--xc:rgba(196,71,47,.85)"><i class="lg-x"></i>반칙이라 못 가요</span></div>
           <div class="tools"><button class="btn small" id="gHistBtn"><svg class="ic"><use href="#i-history"/></svg>지난 대국</button></div>
@@ -953,6 +973,8 @@
     </div></div>
     <div class="modal" id="gMoreSheet"><div class="sheet small">
       <div class="sheet-head"><h2>더보기</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+      <div class="mlhead"><h3>기보</h3><button class="btn small" data-notation><svg class="ic"><use href="#i-help"/></svg>기보 읽는 법</button></div>
+      <div class="movelist" id="gMoreMoves"></div>
       <div class="sheet-list">
         <button class="btn hum" id="gDraw"><svg class="ic"><use href="#i-draw"/></svg>무승부 제안</button>
         <button class="btn" id="gSaveExit"><svg class="ic"><use href="#i-save"/></svg>저장하고 나가기</button>
@@ -963,6 +985,12 @@
   </section>
 </main>
 <footer class="credit">기물 그림: <a href="https://sites.google.com/view/jerrychess/home" target="_blank" rel="noopener">california</a> (Jerry S.)를 바탕으로 수정, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. 퍼즐: lichess.org (CC0). 룩 엔드게임 정답: lichess 엔드게임 정답표(tablebase.lichess.ovh). 아이콘: Lucide (ISC). 애니메이션: <a href="https://gsap.com" target="_blank" rel="noopener">GSAP</a>.</footer>
+
+<!-- 폰 승진: 무엇으로 바꿀지 고르기 -->
+<div class="modal" id="promoModal"><div class="sheet small">
+  <div class="sheet-head"><h2>폰이 무엇으로 바뀔까요?</h2><button class="iconbtn" data-close aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="promo-pick" id="promoPick"></div>
+</div></div>
 
 <!-- 기보 읽는 법 -->
 <div class="modal" id="notationSheet"><div class="sheet">
@@ -1427,7 +1455,7 @@ const LESSONS=[
   {id:'ep',g:'rule',title:'앙파상',intro:'상대 폰이 처음 자리에서 두 칸 전진해 내 폰 바로 옆에 서면, 한 칸만 온 것처럼 대각선으로 잡을 수 있어요. 단, 바로 다음 수에만!',steps:[
     {k:'move',fen:'4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1',pre:'d7d5',accept:['e5d6'],text:'흑이 d7→d5로 두 칸 전진해서 백 폰 옆에 섰어요. 앙파상으로 잡으세요!',ok:'exd6 e.p.! 내 폰은 d6로 가고, 옆의 d5 흑 폰이 사라졌어요.',wrong:'e5 폰을 대각선 d6로 옮겨 보세요. 비어 있는 칸이지만 앙파상이라 갈 수 있어요.'},
     {k:'move',fen:'4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1',pre:'e2e4',accept:['d4e3'],text:'이번엔 흑 차례. 백이 e2→e4로 두 칸 왔어요. 앙파상!',ok:'dxe3 e.p.! 흑도 똑같이 할 수 있어요(흑 폰은 4번째 줄에 있어야 해요).',wrong:'d4 폰을 대각선 e3로 옮겨 보세요.'}]},
-  {id:'promo',g:'rule',title:'폰 승진',intro:'폰이 맨 끝 줄에 도착하면 퀸·룩·비숍·나이트 중 하나로 바뀌어요. 거의 항상 퀸을 고르죠. (이 앱에선 자동으로 퀸)',steps:[
+  {id:'promo',g:'rule',title:'폰 승진',intro:'폰이 맨 끝 줄에 도착하면 퀸·룩·비숍·나이트 중 하나로 바뀌어요. 거의 항상 퀸을 고르죠. 판에서 고르는 창이 떠요. 가끔은 나이트가 더 좋을 때도 있어요!',steps:[
     {k:'move',fen:'8/4P3/8/8/8/8/k7/7K w - - 0 1',accept:['e7e8q'],text:'폰을 끝까지 전진시켜 퀸으로 승진시키세요.',ok:'승진! 폰 하나가 9점짜리 퀸이 됐어요. 그래서 엔드게임에선 폰 하나도 소중해요.'},
     {k:'move',fen:'3r3k/4P3/8/8/8/8/8/K7 w - - 0 1',accept:['e7d8q'],text:'승진하면서 룩까지 잡을 수 있어요!',ok:'exd8=Q+! 대각선으로 잡으면서 승진하고 체크까지.',wrong:'폰은 대각선 앞의 기물을 잡을 수 있어요. 그게 마지막 줄이라면?'}]},
 
@@ -1748,8 +1776,9 @@ function boardClick(ctx,sq){
   if(ctx.onSquare){ if(!ctx.busy&&!ctx.done) ctx.onSquare(sq); return; }
   if(ctx.busy||ctx.done||ctx.mode==='learn'||ctx.s.turn!==ctx.side) return;
   if(ctx.sel>=0){
-    const m=legal(ctx.s).find(m=>m.from===ctx.sel&&m.to===sq&&(!m.promo||m.promo==='q'));
-    if(m){ ctx.sel=-1; ctx.ghost=null; ctx.onMove(m); return; }
+    const ms=legal(ctx.s).filter(m=>m.from===ctx.sel&&m.to===sq);
+    if(ms.length>1){ promoPick(ctx,ms); return; } // 승진: 퀸·룩·비숍·나이트 중에서 고르기
+    if(ms[0]){ ctx.sel=-1; ctx.ghost=null; ctx.onMove(ms[0]); return; }
     if(pseudo(ctx.s).some(x=>x.from===ctx.sel&&x.to===sq)){
       ctx.msg='그 칸으로 가면 우리 킹이 공격받아요. 킹을 위험하게 만드는 수는 둘 수 없어요(반칙).'; ctx.tone='bad'; sfx('bad'); ctx.render(); return; }
   }
@@ -1757,6 +1786,13 @@ function boardClick(ctx,sq){
   ctx.sel=(p&&colorOf(p)===ctx.side&&ctx.sel!==sq)?sq:-1;
   if(ctx.sel>=0) sfx('pick');
   ctx.render();
+}
+function promoPick(ctx,ms){
+  const c=ctx.s.turn;
+  $('promoPick').innerHTML=['q','r','b','n'].map(t=>`<button class="btn${t==='q'?' first':''}" data-pr="${t}"><i style="--img:url(pieces/${c}${t}.svg)"></i>${PK[t.toUpperCase()]}</button>`).join('');
+  $('promoPick').onclick=e=>{ const b=e.target.closest('[data-pr]'); if(!b) return; closeModal('promoModal');
+    const m=ms.find(x=>x.promo===b.dataset.pr); if(!ctx.busy&&!ctx.done&&m){ ctx.sel=-1; ctx.ghost=null; ctx.onMove(m); } };
+  openModal('promoModal');
 }
 const shake=el=>{sfx('bad');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');};
 
@@ -2448,8 +2484,8 @@ $('pHint').onclick=puzzleHint;
 // 힌트는 90초 동안 스스로 생각해 보거나 5번 틀린 다음에: 퍼즐·레슨 단계·오프닝 연습은 시작부터, 대국은 마지막 수부터 세요
 const HINT_WAIT=90e3, HINT_WRONG=5;
 setInterval(()=>{
-  for(const [id,t0,w] of [['pHint',P.t0,P.wrongs],['lHint',L.t0,L.fails],['oHint',O.t0,O.mistakes],['gHint',G.t0,0]]){
-    const b=$(id), left=t0&&!(w>=HINT_WRONG)?HINT_WAIT-(Date.now()-t0):0;
+  for(const [id,t0,w] of [['pHint',P.t0,P.wrongs],['lHint',L.t0,L.fails],['oHint',O.t0,O.mistakes],['gBot',G.t0,0],['gTop',G.t0,0]]){
+    const b=id[0]==='g'?$(id).querySelector('.gh'):$(id), left=t0&&!(w>=HINT_WRONG)&&!(id[0]==='g'&&!$(id).classList.contains('turnon'))?HINT_WAIT-(Date.now()-t0):0;
     if(left>0){ const s=Math.ceil(left/1000); b.dataset.wait=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; } else delete b.dataset.wait;
   }
 },1000);
@@ -2948,7 +2984,7 @@ const START_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const G={sel:-1,hint:null,busy:false,done:true,s:parseFEN(START_FEN),side:'w',flip:false,last:null,msg:'',tone:''};
 const gRating=()=>store.get('grating',null)??store.get('prating',800);
 const gStats=()=>store.get('gstats',{n:0,w:0,l:0,d:0});
-let gPrefs=Object.assign({color:'w',level:0,opp:'bot',friend:'guest',spin:true},store.get('gprefs',{}));
+let gPrefs=Object.assign({color:'w',level:0,opp:'bot',friend:'guest',spin:true,tmin:0,tinc:0},store.get('gprefs',{}));
 const G_LEVELS=[[-200,'쉽게'],[0,'내 점수에 맞춤'],[200,'어렵게']];
 const CNAME={w:'백',b:'흑'};
 function gBotR(){ return Math.max(100,gRating()+(gPrefs.level||0)); }
@@ -2976,6 +3012,7 @@ function gRebuild(){ // 저장된 수순으로 현재 국면 다시 만들기
     G.half=(s.b[m.to]||m.ep||s.b[m.from].toLowerCase()==='p')?0:G.half+1; s=make(s,m); last=m;
     const k=posKey(s); G.reps[k]=(G.reps[k]||0)+1; }
   G.s=s; G.last=last; gSetSide();
+  if(g.clock) g.clock.at=Date.now(); // shortcut: 다시 열거나 무르면 이번 차례에 쓴 시간은 빼지 않아요(시간은 수를 둘 때만 저장)
 }
 // 누가 판을 만질 수 있는지, 판을 어느 쪽에서 볼지
 function gSetSide(){
@@ -2992,23 +3029,29 @@ function gCaptured(){ // 잡은 기물(시작 배치와 비교)
   const mat=c=>Object.entries(cnt[c]).reduce((x,[t,n])=>x+VAL[t]*n,0);
   return {w:took('w'),b:took('b'),diff:mat('w')-mat('b')};
 }
-function gSideHTML(color){
+function gSideHTML(color,playing){
   const cap=gCaptured(), list=cap[color], adv=color==='w'?cap.diff:-cap.diff, o=other(color), pl=gPlayer(color);
-  return (pl.emoji?avHTML(pl.emoji):`<span class="av pc-av" style="--img:url(pieces/${color}k.svg)"></span>`)+`<span class="nm">${esc(pl.name)}</span><span class="r">${CNAME[color]}${pl.r!=null?` · ${pl.r}점`:''}</span>`+
+  return (pl.emoji?avHTML(pl.emoji):`<span class="av pc-av" style="--img:url(pieces/${color}k.svg)"></span>`)+`<span class="nm">${esc(pl.name)}</span><span class="r">${CNAME[color]}${pl.r!=null&&!playing?` · ${pl.r}점`:''}</span>`+
     `<span class="caps">${list.map(t=>pcHTML(t,o)).join('')}${adv>0?`<b>+${adv}</b>`:''}</span>`;
 }
 G.render=()=>{
   const g=G.g, playing=g&&!G.done&&!G.rev, human=gPrefs.opp==='human';
   gSetSide(); G.showTurn=!!playing; G.showRisk=!!playing&&gPrefs.risk!==false; drawBoard($('gBoard'),G);
   const topC=G.flip?'w':'b', botC=other(topC);
-  for(const [id,c] of [['gTop',topC],['gBot',botC]]){ $(id).innerHTML=gSideHTML(c); $(id).classList.toggle('turnon',!!playing&&G.s.turn===c); }
+  // 선수 카드: 이름 · (세로 화면) 남은 시간 · 그 사람의 힌트/무르기
+  for(const [id,c] of [['gTop',topC],['gBot',botC]]){ const el=$(id), mine=!!g&&(g.human||c===g.color);
+    el.dataset.c=c; el.querySelector('.gpl').innerHTML=gSideHTML(c,playing); el.classList.toggle('turnon',!!playing&&G.s.turn===c);
+    el.classList.toggle('btns',!!playing&&mine);
+    if(playing&&mine){ const gh=el.querySelector('.gh'), gu=el.querySelector('.gu'), left=UNDO_MAX-((g.undo||{})[c]||0);
+      gh.disabled=G.busy||G.s.turn!==c;
+      gu.disabled=G.busy||c!==undoColor()||(g.human?g.moves.length<1:g.moves.length<(g.color==='w'?1:2))||left<=0;
+      gu.dataset.n=Math.max(0,left); } }
+  const clk=!!g&&!!g.clock&&!G.rev;
+  $('v-play').classList.toggle('clk',clk); $('v-play').classList.toggle('rev',!!G.rev); $('v-play').classList.toggle('playing',!!playing);
+  if(clk) gClockPaint();
   $('gMsg').textContent=G.msg; $('gMsg').className='msg '+(G.tone||'');
   $('gActs').style.display=playing?'':'none';
   $('gRevActs').style.display=$('gRevActs2').style.display=G.rev?'':'none';
-
-  $('gUndo').disabled=G.busy||!g||(g.human?g.moves.length<1:g.moves.length<(g.color==='w'?1:2))||undoLeft()<=0;
-  $('gUndo').lastChild.textContent=g?`무르기 ${Math.max(0,undoLeft())}`:'무르기';
-  $('gHint').disabled=G.busy;
   document.querySelectorAll('#gMoreSheet .hum').forEach(b=>{ b.style.display=g&&g.human?'':'none'; b.disabled=G.busy; });
   $('gMore').disabled=G.busy;
   $('gSetup').style.display=g?'none':''; $('gInfo').style.display=g?'':'none';
@@ -3020,16 +3063,18 @@ G.render=()=>{
   if(!gFriends().some(f=>f[0]===gPrefs.friend)) gPrefs.friend='guest';
   segButtons($('gFriend'),gFriends(),gPrefs.friend,k=>{gPrefs.friend=k; gSavePrefs();});
   segButtons($('gRisk'),[[true,'위험한 칸 표시'],[false,'표시 안 함']],gPrefs.risk!==false,k=>{gPrefs.risk=k; gSavePrefs();});
+  segButtons($('gTime'),[[0,'없음'],[5,'5분'],[10,'10분'],[15,'15분']],gPrefs.tmin,k=>{gPrefs.tmin=k; gSavePrefs();});
+  segButtons($('gInc'),[[0,'없음'],[2,'+2초'],[5,'+5초'],[10,'+10초']],gPrefs.tinc,k=>{gPrefs.tinc=k; gSavePrefs();});
+  $('gIncBox').style.display=gPrefs.tmin?'':'none';
   segButtons($('gSpin'),[[true,'차례마다 판 돌리기'],[false,'판 고정']],gPrefs.spin,k=>{gPrefs.spin=k; gSavePrefs();});
   $('gStats').innerHTML=gStatsHTML(); $('gStats').style.display=human?'none':'';
   $('gStats2').innerHTML=gStatsHTML(); $('gStats2').style.display=g&&!g.human?'':'none';
   $('gIntro').innerHTML=human?'한 기기로 둘이서 번갈아 둬요. 내 차례가 되면 판이 내 쪽으로 돌아와요. <b>점수에는 들어가지 않아요.</b>'
     :'내 <b>대국 점수</b>에 맞춰 봇이 비슷한 실력으로 둬요. 이기면 점수가 오르고, 지면 내려가요.';
   if(g){
-    const H=G.rev?G.rev.hist:G.hist, cur=G.rev?G.rev.idx-1:G.hist.length-1;
     $('gMoves').classList.toggle('rev',!!G.rev);
-    $('gMoves').innerHTML=(G.rev?`<span data-i="0"${cur<0?' class="cur"':''}>시작</span> `:'')+(H.length?H.map((x,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`<span data-i="${i+1}"${i===cur?' class="cur"':''}>${x}</span>`).join(' '):'<span class="todo">아직 둔 수가 없어요</span>');
-    if(G.rev) $('gMoves').querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>gRevGo(+e.dataset.i));
+    for(const id of ['gMoves','gRevMoves']){ $(id).innerHTML=gMovesHTML(); if(G.rev) $(id).querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>gRevGo(+e.dataset.i)); }
+    $('gRevMoves').hidden=!G.rev; if(G.rev){ const c=$('gRevMoves').querySelector('.cur'); if(c) c.scrollIntoView({block:'nearest'}); }
     $('gNote').innerHTML=g.human?'사람끼리 두는 판이에요. 점수는 바뀌지 않아요.':g.rated?'점수가 걸린 대국이에요. 힌트나 무르기를 쓰면 <b>연습 대국</b>(점수 변화 없음)으로 바뀌어요.':'<b>연습 대국</b>이에요. 점수는 바뀌지 않아요.';
   }
   $('gResult').innerHTML=(G.res||'')+(g&&G.done&&!G.rev?`<div class="tools"><button class="btn primary small" data-gagain>한 판 더</button>${G.lastHist?`<button class="btn small" data-greview>${IC('search')}복기하기</button>`:''}</div>`:'');
@@ -3037,12 +3082,31 @@ G.render=()=>{
   G.showTurn=!!playing; G.showRisk=!!playing&&gPrefs.risk!==false;
   const ov=$('gOver');
   if(!g){ const sum=human?`${esc(gFriendOf(gPrefs.friend).name)}와 둘이서`:`봇(${gBotR()}점)과`;
-    const col={w:'백(먼저)',b:'흑',r:'랜덤'}[gPrefs.color];
-    ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(${guide('wave')})"><h2>대국 준비</h2><p>${sum} · 나는 ${col}<br>${matchMedia('(min-width:1000px)').matches?'오른쪽':'아래'} 설정에서 바꿀 수 있어요</p><button class="btn primary big" data-gstart>${IC('play')}대국 시작</button></div>`; }
+    const col={w:'백(먼저)',b:'흑',r:'랜덤'}[gPrefs.color], tm=gPrefs.tmin?` · ${gPrefs.tmin}분${gPrefs.tinc?` +${gPrefs.tinc}초`:''}`:'';
+    ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(${guide('wave')})"><h2>대국 준비</h2><p>${sum} · 나는 ${col}${tm}<br>${matchMedia('(min-width:1000px)').matches?'오른쪽':'아래'} 설정에서 바꿀 수 있어요</p><button class="btn primary big" data-gstart>${IC('play')}대국 시작</button></div>`; }
   else if(G.done&&!G.rev&&!G.hideOver){ ov.hidden=false; ov.innerHTML=`<div class="bover-card" data-bear style="--bear:url(${guide('cheer')})">${G.res||''}<button class="btn primary big" data-gagain>한 판 더</button>${G.lastHist?`<button class="btn" data-greview>${IC('search')}복기하기</button>`:''}<button class="btn" data-ghide>${IC('eye')}판 보기</button></div>`; }
   else ov.hidden=true;
   updateBack();
 };
+function gMovesHTML(){
+  const H=G.rev?G.rev.hist:G.hist, cur=G.rev?G.rev.idx-1:G.hist.length-1;
+  return (G.rev?`<span data-i="0"${cur<0?' class="cur"':''}>시작</span> `:'')+(H.length?H.map((x,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`<span data-i="${i+1}"${i===cur?' class="cur"':''}>${x}</span>`).join(' '):'<span class="todo">아직 둔 수가 없어요</span>');
+}
+// ----- 대국 시계: g.clock={w,b: 남은 ms(차례가 끝날 때 정산), inc, at: 지금 차례가 시작된 때} -----
+const gLeft=c=>{ const k=G.g.clock; return k[c]-(!G.done&&G.s.turn===c?Date.now()-k.at:0); };
+const gFmt=ms=>{ const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
+function gClockPaint(){
+  const topC=$('gTop').dataset.c, botC=$('gBot').dataset.c, on=!G.done;
+  for(const [face,card,c] of [['gClkTop','gTop',topC],['gClkBot','gBot',botC]]){ const ms=gLeft(c), low=ms<30e3, t=gFmt(ms), f=$(face), gt=$(card).querySelector('.gt');
+    f.textContent=gt.textContent=t; f.classList.toggle('on',on&&G.s.turn===c); f.classList.toggle('low',low); gt.classList.toggle('low',low); }
+}
+let gTickAt=Date.now();
+setInterval(()=>{ const now=Date.now(), dt=now-gTickAt; gTickAt=now; const k=G.g&&G.g.clock;
+  if(!k||G.done||G.rev) return;
+  if(document.hidden||!$('v-play').classList.contains('on')){ k.at+=dt; return; } // 대국 화면을 떠나 있으면 시계도 멈춰요
+  gClockPaint();
+  if(gLeft(G.s.turn)<=0){ const c=G.s.turn; k[c]=0; gFinish(other(c),`${gPlayer(c).name}의 시간이 다 돼서`); }
+},200);
 function gSavePrefs(){ store.set('gprefs',gPrefs); G.render(); }
 function gSave(){ store.set('ggame',G.done?null:G.g); }
 function gTurnMsg(){ const pl=gPlayer(G.s.turn), chk=inCheck(G.s,G.s.turn);
@@ -3050,6 +3114,7 @@ function gTurnMsg(){ const pl=gPlayer(G.s.turn), chk=inCheck(G.s,G.s.turn);
 function gStart(){
   const color=gPrefs.color==='r'?(Math.random()<.5?'w':'b'):gPrefs.color, human=gPrefs.opp==='human';
   G.g={color,moves:[],human};
+  if(gPrefs.tmin) G.g.clock={w:gPrefs.tmin*60e3,b:gPrefs.tmin*60e3,inc:gPrefs.tinc*1e3,at:Date.now()};
   if(human){ const f=gFriendOf(gPrefs.friend); Object.assign(G.g,{oppName:f.name,oppEmoji:f.emoji,spin:gPrefs.spin,rated:false}); }
   else Object.assign(G.g,{botR:gBotR(),myR:gRating(),rated:true});
   G.done=false; G.hideOver=false; G.res=''; G.sel=-1; G.hint=null; gRebuild();
@@ -3093,7 +3158,8 @@ function gFinish(win,why){ // win: 'w' | 'b' | 'd'
   gSave(); G.render();
 }
 function gApply(m){
-  const s=G.s; G.hist.push(san(s,m)); G.g.moves.push(uci(m)); G.t0=Date.now();
+  const s=G.s, clk=G.g.clock; G.hist.push(san(s,m)); G.g.moves.push(uci(m)); G.t0=Date.now();
+  if(clk){ clk[s.turn]=Math.max(0,gLeft(s.turn))+clk.inc; clk.at=Date.now(); }
   G.half=(s.b[m.to]||m.ep||s.b[m.from].toLowerCase()==='p')?0:G.half+1;
   G.s=make(s,m); G.last=m; const k=posKey(G.s); G.reps[k]=(G.reps[k]||0)+1; gSave();
 }
@@ -3119,7 +3185,7 @@ G.onMove=m=>{
   G.msg='봇이 생각하고 있어요… '; G.tone=''; gBotTurn();
 };
 function gUnrate(why){ if(G.g.rated){ G.g.rated=false; gSave(); return ` (${why}를 써서 이번 판은 연습 대국이 됐어요)`; } return ''; }
-$('gHint').onclick=()=>{
+function gHintRun(){
   if(G.done||G.busy||G.s.turn!==G.side) return;
   const note=gUnrate('힌트'); G.busy=true; G.msg='좋은 수를 찾고 있어요…'; G.render();
   const s0=G.s;
@@ -3129,16 +3195,17 @@ $('gHint').onclick=()=>{
     const m=ms[bi]; G.busy=false; G.hint=[m.from,m.to]; G.sel=-1;
     G.msg=`빛나는 기물을 빛나는 칸으로 옮겨 보세요: ${san(G.s,m)}`+note; G.tone=''; G.render();
   });
-};
+}
 // 무르기는 백·흑 각각 한 판에 5번까지. 봇과 둘 땐 내 색, 사람끼리는 방금 둔 쪽이 써요
 const UNDO_MAX=5, undoColor=()=>G.g.human?other(G.s.turn):G.g.color, undoLeft=()=>UNDO_MAX-((G.g.undo||{})[undoColor()]||0);
-$('gUndo').onclick=()=>{
+function gUndoRun(){
   if(G.done||G.busy||undoLeft()<=0) return;
   const uc=undoColor(); G.g.undo={w:0,b:0,...G.g.undo}; G.g.undo[uc]++;
   const note=gUnrate('무르기'), n=G.g.human?1:(G.s.turn===G.g.color?2:1);
   G.g.moves.splice(-n,n); gRebuild(); G.hint=null; G.sel=-1;
   G.msg=`한 수 물렀어요(남은 무르기 ${UNDO_MAX-G.g.undo[uc]}번). `+(G.g.human?gTurnMsg():'다시 생각해 봐요!')+note; G.tone=''; gSave(); G.render();
-};
+}
+$('v-play').addEventListener('click',e=>{ const b=e.target.closest('.gh,.gu'); if(!b||b.disabled) return; b.classList.contains('gh')?gHintRun():gUndoRun(); });
 $('gResign').onclick=()=>{
   if(G.done||G.busy) return;
   const c=G.g.human?G.s.turn:G.g.color, pl=gPlayer(c);
@@ -3150,8 +3217,8 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-greview]')){ gRevOpen(G.lastHist); }
   else if(e.target.closest('[data-ghide]')){ G.hideOver=true; G.render(); }
 });
-$('gMore').onclick=()=>openModal('gMoreSheet');
-$('gMoreSheet').addEventListener('click',e=>{ if(e.target.closest('.btn')) closeModal('gMoreSheet'); },true);
+$('gMore').onclick=()=>{ $('gMoreMoves').innerHTML=gMovesHTML(); openModal('gMoreSheet'); };
+$('gMoreSheet').addEventListener('click',e=>{ if(e.target.closest('.sheet-list .btn')) closeModal('gMoreSheet'); },true);
 $('gHistBtn').onclick=()=>{ gSavesRender(true); gHistRender(true); if(!store.get('ghist',[]).length&&!store.get('gsaves',[]).length) $('gHist').innerHTML='<p class="lead">아직 기록이 없어요. 한 판 두면 여기에 남아요.</p>'; openModal('gHistSheet'); };
 // ----- 지난 대국: 복기 · 중간부터 다시 두기 -----
 function gResText(x){
