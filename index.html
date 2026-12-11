@@ -24,7 +24,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=57'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=58'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -528,6 +528,8 @@
   .marks line.grd{stroke:#e5484d;stroke-width:.08;stroke-dasharray:.16 .12;opacity:.75}.marks .hd.grd{fill:#e5484d;opacity:.75}
   .marks line.my{stroke:#2f9e44}.marks .hd.my{fill:#2f9e44}
   .marks line.opp{stroke:#7a8aa0;stroke-width:.1;opacity:.7}.marks .hd.opp{fill:#7a8aa0;opacity:.7}
+  .marks .num circle{fill:#fff;stroke-width:.05}.marks .num.my circle{stroke:#2f9e44}.marks .num.opp circle{stroke:#7a8aa0}
+  .marks .num text{font:700 .26px ui-rounded,system-ui;text-anchor:middle;dominant-baseline:central}.marks .num.my text{fill:#2f9e44}.marks .num.opp text{fill:#5d6b80}
   .marks .xx{stroke:#e5484d;stroke-width:.11;stroke-linecap:round}
   .marks .ring{fill:rgba(255,200,40,.28);stroke:#f5b400;stroke-width:.07;animation:mk-ring 1.2s .6s 2}
   @keyframes mk-ring{50%{stroke-width:.16;fill:rgba(255,200,40,.5)}}
@@ -1674,7 +1676,9 @@ function drawMarks(el,ctx){
     return `<line class="${a.c}" x1="${x1+ux*.2}" y1="${y1+uy*.2}" x2="${ex}" y2="${ey}"/><path class="${a.c} hd" d="M${x2-ux*.12} ${y2-uy*.12}L${ex-uy*.22-ux*.1} ${ey+ux*.22-uy*.1}L${ex+uy*.22-ux*.1} ${ey-ux*.22-uy*.1}Z"/>`; };
   sv.innerHTML=(M.rings||[]).map(q=>{ const [x,y]=xy(q); return `<circle class="ring" cx="${x}" cy="${y}" r=".44"/>`; }).join('')
     +(M.xs||[]).map(q=>{ const [x,y]=xy(q); return `<path class="xx" d="M${x-.2} ${y-.2}L${x+.2} ${y+.2}M${x+.2} ${y-.2}L${x-.2} ${y+.2}"/>`; }).join('')
-    +(M.arrows||[]).map(arr).join('');
+    +(M.arrows||[]).map(arr).join('')
+    +(M.arrows||[]).filter(a=>a.n).map(a=>{ const [x1,y1]=xy(a.from),[x2,y2]=xy(a.to),x=(x1+x2)/2,y=(y1+y2)/2; // 순서 번호는 화살표 한가운데
+      return `<g class="num ${a.c}"><circle cx="${x}" cy="${y}" r=".2"/><text x="${x}" y="${y}">${a.n}</text></g>`; }).join('');
 }
 // 퍼즐 풀이 뒤 '왜 맞았는지' 표시: 메이트면 체크하는 기물→킹, 킹이 못 가는 칸 X와 그 칸을 막는 기물; 아니면 내 수순과 얻은 기물
 function solveMarks(s0,played,mate){
@@ -1695,7 +1699,7 @@ function solveMarks(s0,played,mate){
     let s=s0; const me=s0.turn;
     for(const m of played){ const t=s.turn===me;
       if(t&&(s.b[m.to]||m.ep)) M.rings.push(m.ep?m.to:m.to);
-      M.arrows.push({from:m.from,to:m.to,c:t?'my':'opp'}); s=make(s,m); }
+      M.arrows.push({from:m.from,to:m.to,c:t?'my':'opp',n:M.arrows.length+1}); s=make(s,m); }
   }
   return M;
 }
