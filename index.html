@@ -24,7 +24,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=55'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=56'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -274,6 +274,8 @@
   .histrow .si b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.histrow .si small{font-size:12px;color:var(--muted)}
   .movelist span.todo{color:#c9c3d8}
   .movelist span.cur{background:#ffe2a0}
+  .movelist span.key{box-shadow:inset 0 -3px 0 var(--orange)}
+  .keyrow{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;margin:6px 0;padding:8px 12px;min-height:44px;line-height:1.35}.keyrow small{color:var(--muted);font-family:system-ui;font-size:13px}
   .road-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .note{border-radius:20px;padding:14px 16px;margin-bottom:14px;background:var(--card);font-size:15px;line-height:1.7;box-shadow:var(--sh)}
   .note b{color:var(--olive-d)}
@@ -928,6 +930,9 @@
           <button class="btn" id="gRvFirst" aria-label="처음"><svg class="ic"><use href="#i-first"/></svg></button><button class="btn" id="gRvPrev" aria-label="한 수 뒤로"><svg class="ic"><use href="#i-back"/></svg></button>
           <button class="btn" id="gRvNext" aria-label="한 수 앞으로"><svg class="ic"><use href="#i-next"/></svg></button><button class="btn" id="gRvLast" aria-label="끝"><svg class="ic"><use href="#i-last"/></svg></button>
         </div>
+        <div class="actions" id="gTryActs" style="display:none">
+          <button class="btn" id="gTryShow"><svg class="ic"><use href="#i-eye"/></svg>정답 보기</button><button class="btn" id="gTryStop">그만하기</button>
+        </div>
         <div class="actions" id="gRevActs2" style="display:none">
           <button class="btn primary" id="gRvPlay"><svg class="ic"><use href="#i-play"/></svg>여기서 다시 두기</button><button class="btn" id="gRvClose">닫기</button>
         </div>
@@ -959,6 +964,7 @@
         </div>
         <div id="gInfo" style="display:none">
           <div id="gResult"></div>
+          <div id="gKeys"></div>
           <div class="stats" id="gStats2"></div>
           <div class="mlhead"><h3>기보</h3><button class="btn small" data-notation><svg class="ic"><use href="#i-help"/></svg>기보 읽는 법</button></div>
           <div class="movelist" id="gMoves"></div>
@@ -3018,7 +3024,7 @@ function gRebuild(){ // 저장된 수순으로 현재 국면 다시 만들기
 function gSetSide(){
   const g=G.g;
   if(!g){ G.side=gMyColorPreview(); G.flip=G.side==='b'; return; }
-  if(G.rev){ G.side='x'; G.flip=g.color==='b'; return; } // 복기 중에는 둘 수 없음
+  if(G.rev){ G.side=G.rev.try?G.s.turn:'x'; G.flip=g.color==='b'; return; } // 복기 중에는 '다시 해 보기' 때만 둘 수 있음
   if(g.human){ G.side=G.s.turn; if(!G.holdFlip) G.flip=g.spin?G.s.turn==='b':g.color==='b'; }
   else { G.side=g.color; G.flip=g.color==='b'; }
 }
@@ -3052,6 +3058,7 @@ G.render=()=>{
   $('gMsg').textContent=G.msg; $('gMsg').className='msg '+(G.tone||'');
   $('gActs').style.display=playing?'':'none';
   $('gRevActs').style.display=$('gRevActs2').style.display=G.rev?'':'none';
+  $('gTryActs').style.display=G.rev&&G.rev.try?'':'none'; gKeysRender();
   document.querySelectorAll('#gMoreSheet .hum').forEach(b=>{ b.style.display=g&&g.human?'':'none'; b.disabled=G.busy; });
   $('gMore').disabled=G.busy;
   $('gSetup').style.display=g?'none':''; $('gInfo').style.display=g?'':'none';
@@ -3079,7 +3086,7 @@ G.render=()=>{
   }
   $('gResult').innerHTML=(G.res||'')+(g&&G.done&&!G.rev?`<div class="tools"><button class="btn primary small" data-gagain>한 판 더</button>${G.lastHist?`<button class="btn small" data-greview>${IC('search')}복기하기</button>`:''}</div>`:'');
   // 판 위 카드: 준비 중 / 끝남
-  G.showTurn=!!playing; G.showRisk=!!playing&&gPrefs.risk!==false;
+  G.showTurn=!!playing||!!(G.rev&&G.rev.try); G.showRisk=!!playing&&gPrefs.risk!==false;
   const ov=$('gOver');
   if(!g){ const sum=human?`${esc(gFriendOf(gPrefs.friend).name)}와 둘이서`:`봇(${gBotR()}점)과`;
     const col={w:'백(먼저)',b:'흑',r:'랜덤'}[gPrefs.color], tm=gPrefs.tmin?` · ${gPrefs.tmin}분${gPrefs.tinc?` +${gPrefs.tinc}초`:''}`:'';
@@ -3090,7 +3097,8 @@ G.render=()=>{
 };
 function gMovesHTML(){
   const H=G.rev?G.rev.hist:G.hist, cur=G.rev?G.rev.idx-1:G.hist.length-1;
-  return (G.rev?`<span data-i="0"${cur<0?' class="cur"':''}>시작</span> `:'')+(H.length?H.map((x,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`<span data-i="${i+1}"${i===cur?' class="cur"':''}>${x}</span>`).join(' '):'<span class="todo">아직 둔 수가 없어요</span>');
+  const ks=new Set(((G.rev&&G.rev.keys)||[]).map(k=>k.i)), cl=i=>[i===cur?'cur':'',ks.has(i)?'key':''].join(' ').trim();
+  return (G.rev?`<span data-i="0"${cur<0?' class="cur"':''}>시작</span> `:'')+(H.length?H.map((x,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`<span data-i="${i+1}"${cl(i)?` class="${cl(i)}"`:''}>${x}</span>`).join(' '):'<span class="todo">아직 둔 수가 없어요</span>');
 }
 // ----- 대국 시계: g.clock={w,b: 남은 ms(차례가 끝날 때 정산), inc, at: 지금 차례가 시작된 때} -----
 const gLeft=c=>{ const k=G.g.clock; return k[c]-(!G.done&&G.s.turn===c?Date.now()-k.at:0); };
@@ -3175,6 +3183,7 @@ function gBotTurn(){
   });
 }
 G.onMove=m=>{
+  if(G.rev&&G.rev.try) return gTryMove(m);
   if(G.done||G.busy) return;
   G.hint=null; const mv=san(G.s,m); gApply(m);
   if(gEnd()) return;
@@ -3240,10 +3249,84 @@ function gRevOpen(x){
   G.g={...x}; G.done=true; G.sel=-1; G.hint=null; G.rev={x,hist,idx:hist.length};
   const {opp,r}=gResText(x);
   G.res=`<div class="result"><b>복기: ${esc(gMe().name)} vs ${opp}</b><div class="muted">${r} · ${x.why}</div></div>`;
-  gRevGo(hist.length);
+  gRevGo(hist.length); gAnalyze(G.rev);
 }
+// ----- 복기: 결정적 장면(백·흑 모두) 찾기 → 다시 해 보기 → 왜 더 좋은지 -----
+const gKeyCache={};
+async function gAnalyze(R){
+  if(gKeyCache[R.x.at]){ R.keys=gKeyCache[R.x.at]; G.render(); return; }
+  let s=parseFEN(START_FEN); const keys=[], n=R.x.moves.length, cl=v=>Math.max(-3000,Math.min(3000,v));
+  for(let i=0;i<n;i++){
+    if(G.rev!==R) return; // 그사이 복기를 닫았으면 그만
+    const m=findMove(s,R.x.moves[i]); if(!m) break;
+    if(legal(s).length>1){
+      const {ms,scores}=await botRun('scores',s,{depth:4,q:true,ms:700});
+      // 1수 메이트는 엔진 깊이와 상관없이 정확히: 둘 수 있었던 메이트 · 상대에게 열어 준 메이트
+      ms.forEach((x,j)=>{ const t=make(s,x); if(isMate(t)) scores[j]=MATE; else if(legal(t).some(r=>isMate(make(t,r)))) scores[j]=Math.min(scores[j],-MATE+2); });
+      { const k=ms.findIndex(x=>uci(x)===uci(m)); if(k>=0&&scores[k]>-MATE+1000&&forcesMate(make(s,m),2)) scores[k]=-MATE+4; } // 둔 수가 2수 메이트를 열어 줬는지도 정확히
+      let bi=0; scores.forEach((v,j)=>{ if(v>scores[bi]) bi=j; });
+      const pj=ms.findIndex(x=>uci(x)===uci(m)), loss=cl(scores[bi])-cl(scores[pj]);
+      // 덫(미끼를 잡으면 2수 안에 메이트)은 실수가 아니에요: 엔진이 거기까지 못 읽어도 빼요
+      const s2=make(s,m), trap=()=>legal(s2).some(r=>(s2.b[r.to]||r.ep)&&forcesMate(make(s2,r),2));
+      if(pj>=0&&loss>=180&&!trap()) keys.push({i,loss,best:uci(ms[bi]),bs:scores[bi],ps:scores[pj],ok:ms.filter((x,j)=>scores[j]>=scores[bi]-40).map(uci)});
+    }
+    s=make(s,m); R.prog=(i+1)/n; if(i%4===3) gKeysRender();
+  }
+  R.keys=gKeyCache[R.x.at]=keys.sort((a,b)=>b.loss-a.loss).slice(0,4).sort((a,b)=>a.i-b.i); G.render();
+}
+// 아이 눈높이 설명: 더 점수 높은 기물 얻기 · 공격받는 기물 피하기 · 기물 잃기 · 체크메이트
+function keyWhy(s,played,best,k){
+  const P=t=>`${PNAME[t]}(${VAL[t]}점)`, eul=w=>hasJong(w.replace(/\(.*$/,''))?'을':'를';
+  const capOf=(t,m)=>m.ep?'p':(t.b[m.to]&&t.b[m.to].toLowerCase());
+  const gain=(t,m)=>{ const c=capOf(t,m); return c?VAL[c]-see(make(t,m),m.to):0; };
+  const hang=t=>{ let w=0,pc=null,sq=-1; for(let i=0;i<64;i++){ const p=t.b[i]; if(p&&colorOf(p)!==t.turn&&p.toLowerCase()!=='k'){ const v=see(t,i); if(v>w){ w=v; pc=p.toLowerCase(); sq=i; } } } return {w,pc,sq}; };
+  const s2=make(s,played), h2=hang(s2), pg=gain(s,played), pc=capOf(s,played);
+  let bad;
+  if(k.ps<=-(MATE-1000)) bad='이 수를 두면 상대가 체크메이트할 수 있었어요.';
+  else if(h2.w>pg) bad=pc?`${P(pc)}${eul(PNAME[pc])} 잡았지만, 대신 ${P(h2.pc)}${eul(PNAME[h2.pc])} 잃을 수 있었어요.`:`이 수를 두면 ${P(h2.pc)}${eul(PNAME[h2.pc])} 잃을 수 있었어요.`;
+  else bad='상대에게 좋은 기회를 줬어요.';
+  const bc=capOf(s,best), bg=gain(s,best), h0=hang({...s,turn:other(s.turn),ep:-1});
+  let good;
+  if(k.bs>=MATE-1000) good=isMate(make(s,best))?'바로 체크메이트할 수 있었어요!':'이 수부터 체크메이트로 몰아갈 수 있었어요!';
+  else if(bg>0&&bg>pg) good=`${P(bc)}${eul(PNAME[bc])} 얻을 수 있었어요.`+(pc&&pg>0?` ${PNAME[pc]}보다 점수가 더 높은 기물이에요.`:'');
+  else if(k.ps<=-(MATE-1000)) good='상대의 체크메이트 위협을 막을 수 있었어요.';
+  else if(h0.w>0&&best.from===h0.sq) good=`공격받던 ${PNAME[h0.pc]}${eul(PNAME[h0.pc])} 안전한 칸으로 피할 수 있었어요.`;
+  else if(h0.w>0&&hang(make(s,best)).w<h0.w) good=`공격받던 ${PNAME[h0.pc]}${eul(PNAME[h0.pc])} 지킬 수 있었어요.`;
+  else if(h2.w>0&&hang(make(s,best)).w<h2.w) good='상대가 내 기물을 잡지 못하게 막는 수였어요.';
+  else good='이 자리에서는 이 수가 훨씬 좋았어요.';
+  return {bad,good};
+}
+function gKeysRender(){
+  const R=G.rev, box=$('gKeys'); if(!box) return;
+  if(!R){ box.innerHTML=''; return; }
+  if(!R.keys){ box.innerHTML=`<h3>결정적 장면</h3><p class="muted">찾는 중… ${Math.round((R.prog||0)*100)}%</p>`; return; }
+  if(!R.keys.length){ box.innerHTML='<h3>결정적 장면</h3><p class="lead">크게 흔들린 장면이 없었어요. 둘 다 잘 뒀어요!</p>'; return; }
+  box.innerHTML='<h3>결정적 장면</h3><p class="muted">더 좋은 수가 있었던 곳이에요. 눌러서 다시 해 봐요.</p>'+R.keys.map((k,j)=>{ const c=k.i%2?'b':'w', pl=gPlayer(c);
+    return `<button class="btn keyrow${R.try&&R.try.j===j?' primary':''}" data-key="${j}"><b>${Math.floor(k.i/2)+1}수째 · ${esc(pl.name)}(${CNAME[c]}) ${R.hist[k.i]}</b><small>더 좋은 수가 있었어요</small></button>`; }).join('');
+  box.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>gTryOpen(+b.dataset.key));
+}
+function gTryOpen(j){
+  const R=G.rev, k=R.keys[j]; gRevGo(k.i);
+  const pl=gPlayer(G.s.turn), played=findMove(G.s,R.x.moves[k.i]);
+  R.try={j,k,n:0,played}; G.done=false;
+  G.msg=`${pl.name}(${CNAME[G.s.turn]}) 차례예요. 실제로는 ${kidMv(san(G.s,played))} 더 좋은 수가 있었어요. 찾아볼까요?`; G.tone=''; G.render();
+}
+function gTryMove(m){
+  const T=G.rev.try; G.sel=-1;
+  if(T.k.ok.includes(uci(m))) return gTryEnd(m,true);
+  if(++T.n>=2) return gTryEnd(null,false);
+  G.msg='음, 더 좋은 수가 있어요. 한 번 더 찾아볼까요?'; G.tone='bad'; sfx('bad'); G.render();
+}
+function gTryEnd(m,ok){
+  const R=G.rev, T=R.try, s0=G.s, best=m||findMove(s0,T.k.best), w=keyWhy(s0,T.played,best,T.k);
+  G.s=make(s0,best); G.last=best; R.try=null; G.done=true;
+  G.msg=(ok?'맞아요! ':`정답은 ${kidMv(san(s0,best))} `)+w.good+` 실제로 둔 ${R.hist[T.k.i]}는요? ${w.bad}`+(R.keys[T.j+1]?' 다음 장면도 눌러 봐요!':'');
+  G.tone='ok'; if(ok){ sfx('win'); celebrate(20); } G.render();
+}
+$('gTryShow').onclick=()=>{ if(G.rev&&G.rev.try) gTryEnd(null,false); };
+$('gTryStop').onclick=()=>{ if(G.rev) gRevGo(G.rev.hist.length); };
 function gRevGo(i){
-  const R=G.rev; if(!R) return; R.idx=Math.max(0,Math.min(R.hist.length,i));
+  const R=G.rev; if(!R) return; R.idx=Math.max(0,Math.min(R.hist.length,i)); R.try=null; G.done=true; G.hint=null; G.sel=-1;
   let s=parseFEN(START_FEN),last=null;
   for(const u of R.x.moves.slice(0,R.idx)){ const m=findMove(s,u); s=make(s,m); last=m; }
   G.s=s; G.last=last;
