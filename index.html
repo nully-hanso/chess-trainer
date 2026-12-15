@@ -356,8 +356,9 @@
   .pg-ttl{font-size:26px;margin:4px 2px 14px}
 
   /* 머리글: 뒤로 버튼은 언제나 왼쪽 위 같은 자리 */
-  .topl{display:flex;align-items:center;gap:10px;min-width:0;padding-left:var(--tt-home-w,0px)} /* 왼쪽 위 틈틈의 세계 문(tt.js) 자리 */
-  :root{--tt-home-x:14px;--tt-home-y:calc(var(--tg) + 4px)}
+  .topl{display:flex;align-items:center;gap:10px;min-width:0;min-height:64px;padding-left:var(--tt-home-w,0px)} /* 왼쪽 위 틈틈의 세계 문(tt.js, 64) 자리. 줄 높이도 문만큼 */
+  :root{--tt-home-x:14px;--tt-home-y:calc(var(--tg) + 10px)}
+  @media (max-width:600px){.brand{font-size:0;gap:0}} /* shortcut: 폰은 문이 커져 이름 글자를 숨기고 말 그림만. 체스에 디자인 가이드 적용할 때 머리줄 다시 짜기 */
   html[data-tt-profile] #meSwitch{display:none} /* 사람은 틈틈의 세계가 정해요(tt.js) */
   .backbtn{display:inline-flex;align-items:center;gap:4px;border:0;cursor:pointer;background:var(--ink);color:#fff;font-family:var(--display);font-size:17px;padding:8px 14px 8px 10px;border-radius:var(--r-s);box-shadow:var(--sh)}
   .backbtn[hidden]{display:none}
