@@ -358,6 +358,7 @@
   /* 머리글: 뒤로 버튼은 언제나 왼쪽 위 같은 자리 */
   .topl{display:flex;align-items:center;gap:10px;min-width:0;padding-left:var(--tt-home-w,0px)} /* 왼쪽 위 틈틈의 세계 문(tt.js) 자리 */
   :root{--tt-home-x:14px;--tt-home-y:calc(var(--tg) + 4px)}
+  html[data-tt-profile] #meSwitch{display:none} /* 사람은 틈틈의 세계가 정해요(tt.js) */
   .backbtn{display:inline-flex;align-items:center;gap:4px;border:0;cursor:pointer;background:var(--ink);color:#fff;font-family:var(--display);font-size:17px;padding:8px 14px 8px 10px;border-radius:var(--r-s);box-shadow:var(--sh)}
   .backbtn[hidden]{display:none}
   .backbtn:not([hidden])+.brand{display:none}
@@ -737,7 +738,7 @@
     #v-road .rewards{grid-row:1/4}
   }
 </style>
-<script src="/kids-hub/shared/tt.js" defer></script>
+<script src="/kids-hub/shared/tt.js"></script> <!-- defer 없이: 앱이 진도를 읽기 전에 사람마다 칸을 바꿔 끼움 -->
 </head>
 <body>
 <!-- 아이콘: Lucide(ISC) 모양을 바탕으로 한 선 아이콘 한 벌. 이모지 대신 써요 -->
