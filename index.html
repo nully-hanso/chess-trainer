@@ -51,16 +51,16 @@
      - 그림자는 부드럽게(블러), 판만 나무 두께감
      - 이모지 대신 선 아이콘 한 벌(.ic) · 글자 대비 4.5:1 이상
   */
-  :root{--bs:max(250px,min(calc(100vw - 4px),560px,calc(100svh - 340px)))}
+  :root{--bs:max(250px,min(calc(100vw - 4px),560px,calc(100svh - 270px)))}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{margin:0;touch-action:manipulation}body{margin:0;font-family:var(--tt-ko);font-synthesis:none;min-height:100vh;padding:var(--tt-sys) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--paper);color:var(--ink);font-size:var(--tt-t1);line-height:1.6}
   button{font-family:inherit}
-  /* header + tabs */
-  /* 머리줄(가이드 5장): [문] 이름 ······ 탭 ······ 소리 · 나. 넓은 가로 화면은 한 줄, 그 밖은 탭이 둘째 줄 */
-  .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;padding-left:calc(12px + var(--tt-home-w,0px))}
-  .brand{display:flex;align-items:center;font-family:var(--tt-ko);font-size:var(--tt-t3);gap:6px;color:var(--ink);white-space:nowrap}
+  /* 머리줄: [문] 이름 · 지금 칸 ······ [⋯]. 어느 화면이든 64 한 줄. 탭·소리·내 기록은 ⋯ 메뉴 안 */
+  .top{display:flex;align-items:center;gap:12px;padding:8px 12px;padding-left:calc(12px + var(--tt-home-w,0px))}
+  .brand{display:flex;align-items:center;font-family:var(--tt-ko);font-size:var(--tt-t3);gap:6px;color:var(--ink);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #secName::before{content:"· "}
   .brand .logo{width:36px;height:36px;background:url(pieces/bn.svg) center/118% no-repeat;font-size:0}
-  .topr{display:flex;align-items:center;gap:6px;margin-left:auto}
+  #moreBtn{margin-left:auto;flex:none}
   .top .tt-btn{height:var(--tt-tap);font-size:var(--tt-t2);padding:0 18px 2px;gap:6px}
   .top .tt-btn.tt-round{width:var(--tt-tap);padding:0}
   /* ----- 이야기 플레이어 ----- */
@@ -103,27 +103,27 @@
   .credit{text-align:center;font-size:11px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));color:var(--muted)}
   .credit a{color:inherit}
   #who .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--amber2)}
-  nav{order:3;flex:1 0 100%;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  nav button{border:0;height:var(--tt-tap);padding:0 6px 2px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--tt-ko);background:var(--card);color:var(--ink);font-size:var(--tt-t2);border-radius:var(--tt-r-pill);box-shadow:inset 0 0 0 2px var(--tt-track);transition:transform var(--tt-press) var(--tt-ease)}
-  nav button .ic{display:block;width:30px;height:30px;margin:0;font-size:0;background:var(--pi) center/118% no-repeat}
+  /* ⋯ 메뉴: 오른쪽 위에 붙는 크림 시트. 칸 다섯 → 구분선 → 소리 · 내 기록 */
+  #topMenu{align-items:flex-start;justify-content:flex-end;padding:86px calc(12px + env(safe-area-inset-right)) 12px 12px;background:rgba(47,39,33,.25)}
+  #topMenu .sheet{width:min(300px,100%);padding:8px;display:flex;flex-direction:column;gap:4px;transform-origin:top right}
+  nav{display:flex;flex-direction:column;gap:4px}
+  nav button,.mrow{border:0;width:100%;height:var(--tt-tap);padding:0 18px 2px 12px;cursor:pointer;display:flex;align-items:center;gap:12px;font-family:var(--tt-ko);font-size:var(--tt-t2);background:none;color:var(--ink);border-radius:var(--tt-r-cell);text-align:left;transition:transform var(--tt-press) var(--tt-ease)}
+  nav button:active,.mrow:active{transform:scale(.96)}
+  nav button .ic{display:block;width:36px;height:36px;margin:0;font-size:0;background:var(--pi) center/118% no-repeat}
+  .mrow .ic{width:30px;height:30px;margin:0 3px}
   nav button[data-tab=road]{--pi:url(pieces/br.svg)}nav button[data-tab=lesson]{--pi:url(pieces/bp.svg)}
   nav button[data-tab=puzzle]{--pi:url(pieces/bn.svg)}nav button[data-tab=opening]{--pi:url(pieces/bb.svg)}
   nav button[data-tab=play]{--pi:url(pieces/bk.svg)}
-  nav button.on{color:#fff;background:var(--tt-ink);box-shadow:none}
-  nav button:active{transform:scale(.96)}
-  @media (min-width:1100px){ nav{order:0;flex:0 1 620px;margin:0 auto} nav button{font-size:var(--tt-t1)} }
-  @media (max-width:600px){
-    .brand{font-size:var(--tt-t2)} .brand .logo{display:none}
-    #who{width:var(--tt-tap);padding:0} #whoName{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-    nav button{flex-direction:column;gap:0;font-size:var(--tt-t1);border-radius:var(--tt-r-cell);padding:0 2px;line-height:1.1}
-    nav button .ic{width:24px;height:24px}
-  }
+  nav button.on{color:#fff;background:var(--tt-ink)}
   nav button.on[data-tab=road]{--pi:url(pieces/wr.svg)}
   nav button.on[data-tab=lesson]{--pi:url(pieces/wp.svg)}
   nav button.on[data-tab=puzzle]{--pi:url(pieces/wn.svg)}
   nav button.on[data-tab=opening]{--pi:url(pieces/wb.svg)}
   nav button.on[data-tab=play]{--pi:url(pieces/wk.svg)}
-  nav button:focus-visible{outline:3px solid var(--tt-ink);outline-offset:4px}
+  .mdiv{height:2px;background:var(--line);margin:4px 6px}
+  .mnote{margin-left:auto;font-size:var(--tt-t1);color:var(--muted)}
+  nav button:focus-visible,.mrow:focus-visible{outline:3px solid var(--tt-ink);outline-offset:-3px}
+  @media (max-width:600px){ .brand{font-size:var(--tt-t2)} .brand .logo,.brand .bname{display:none} #secName::before{content:none} }
   main{max-width:1060px;margin:0 auto;padding:12px 12px 36px}
   @media (max-width:600px){
     main{padding-left:6px;padding-right:6px}
@@ -136,9 +136,9 @@
   .play>.boardcol>.bwrap{align-self:start;justify-self:start}
   .play>.boardcol>.bwrap .board{grid-column:auto;grid-row:auto}
   .boardcol{width:var(--bs);display:flex;flex-direction:column;gap:8px}
-  #lPlay{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 410px)))}
-  #oPlay{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 360px)))}
-  #v-play{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 395px)))}
+  #lPlay{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 340px)))}
+  #oPlay{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 290px)))}
+  #v-play{--bs:max(240px,min(calc(100vw - 4px),560px,calc(100svh - 325px)))}
   .bhead{display:flex;align-items:center;gap:6px;min-height:36px}
   .bhead .ttl{font-weight:800;font-size:var(--tt-t1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .panel{flex:1;min-width:280px;max-width:480px;padding:18px 18px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
@@ -369,7 +369,8 @@
   html[data-tt-profile] #meSwitch{display:none} /* 사람은 틈틈의 세계가 정해요(tt.js) */
   #backBtn{background:var(--card)} /* 하늘 위에서 읽히게 크림 면 + tt-btn 테두리 */
   .backbtn[hidden]{display:none}
-  .backbtn:not([hidden])+.brand{display:none}
+  .backbtn:not([hidden])+.brand :is(.logo,.bname){display:none}
+  .backbtn:not([hidden])+.brand #secName::before{content:none}
 
   /* 길잡이 */
   .fold{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin:0 0 12px;padding:0 18px}
@@ -564,10 +565,10 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
   @media (max-height:720px){
-    :root{--bs:max(200px,min(94vw,540px,calc(100svh - 300px)))}
-    #lPlay{--bs:max(190px,min(94vw,540px,calc(100svh - 365px)))}
-    #oPlay{--bs:max(190px,min(94vw,540px,calc(100svh - 320px)))}
-    #v-play{--bs:max(190px,min(94vw,540px,calc(100svh - 350px)))}
+    :root{--bs:max(200px,min(94vw,540px,calc(100svh - 230px)))}
+    #lPlay{--bs:max(190px,min(94vw,540px,calc(100svh - 295px)))}
+    #oPlay{--bs:max(190px,min(94vw,540px,calc(100svh - 250px)))}
+    #v-play{--bs:max(190px,min(94vw,540px,calc(100svh - 280px)))}
     .gside{min-height:24px;font-size:var(--tt-t1)}
     main{padding-top:6px}
     .boardcol{gap:6px}.bhead{min-height:30px}
@@ -579,11 +580,11 @@
   }
   /* 아이패드·태블릿 세로: 판을 더 크게 */
   @media (orientation:portrait) and (min-width:700px){
-    :root,#lPlay,#oPlay,#v-play{--bs:min(calc(100vw - 32px),900px,calc(100svh - 360px))}
+    :root,#lPlay,#oPlay,#v-play{--bs:min(calc(100vw - 32px),900px,calc(100svh - 290px))}
   }
   /* 가로 화면(아이패드·노트북): 왼쪽은 화면 높이에 꽉 찬 체스판, 오른쪽에 안내·버튼·패널 */
   @media (orientation:landscape) and (min-width:900px) and (min-height:600px){
-    :root{--hd:150px;--bs:min(calc(100svh - var(--hd) - 18px - var(--tt-sys) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#lPlay{--bs:min(calc(100svh - var(--hd) - 34px - var(--tt-sys) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#oPlay,#v-play{--bs:min(calc(100svh - var(--hd) - 18px - var(--tt-sys) - env(safe-area-inset-bottom)),calc(100vw - 350px))}
+    :root{--hd:80px;--bs:min(calc(100svh - var(--hd) - 18px - var(--tt-sys) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#lPlay{--bs:min(calc(100svh - var(--hd) - 34px - var(--tt-sys) - env(safe-area-inset-bottom)),calc(100vw - 350px))}#oPlay,#v-play{--bs:min(calc(100svh - var(--hd) - 18px - var(--tt-sys) - env(safe-area-inset-bottom)),calc(100vw - 350px))}
     main{max-width:none;padding:6px 18px 6px}
     .play{display:grid;grid-template-columns:var(--bs) minmax(270px,440px);grid-template-rows:repeat(12,auto) 1fr;gap:6px 24px;justify-content:center;align-items:start}
     .play>.boardcol{display:contents}
@@ -735,7 +736,6 @@
   /* ===== 틈틈의 세계 껍데기 (kids-hub/design/guide.html 4·5·7장) =====
      아이가 누르는 것은 모두 64×64(--tt-tap) · 주 버튼(.btn.primary = --tt-go) 하나만 꽉 찬 알약, 나머지는 크림 면 + 2px 테두리 알약
      · 그림자 없음 · 누르면 0.96배. 판·기물·그림(세계)은 위 규칙 그대로 */
-  @media (orientation:landscape) and (min-width:1100px) and (min-height:600px){ :root{--hd:80px} } /* 탭이 머리줄 한 줄에 들어가는 넓이 */
   .btn{min-height:var(--tt-tap);padding:0 24px 2px;font-size:var(--tt-t2);gap:10px;border-radius:var(--tt-r-pill);background:var(--card);box-shadow:inset 0 0 0 2px var(--tt-track);transition:transform var(--tt-press) var(--tt-ease)}
   .btn .ic{width:26px;height:26px}
   .btn:active{transform:scale(.96);box-shadow:inset 0 0 0 2px var(--tt-track)}
@@ -784,7 +784,7 @@
   .gface.on{box-shadow:0 0 0 3px var(--amber)}
   .bover-card{box-shadow:0 0 0 3px var(--line)}
   .promo-pick .first{box-shadow:0 0 0 3px var(--amber)}
-  @media (prefers-reduced-motion:reduce){ .btn,nav button{transition:none} }
+  @media (prefers-reduced-motion:reduce){ .btn,nav button,.mrow{transition:none} }
 </style>
 <script src="/kids-hub/shared/tt.js"></script> <!-- defer 없이: 앱이 진도를 읽기 전에 사람마다 칸을 바꿔 끼움 -->
 </head>
@@ -818,18 +818,22 @@
 <header class="top">
   <div class="topl">
     <button class="tt-btn backbtn" id="backBtn" type="button" hidden><svg class="tt-icon" aria-hidden="true"><use href="/kids-hub/shared/icons.svg#i-back"/></svg><span id="backLbl">목록</span></button>
-    <div class="brand"><span class="logo" aria-hidden="true"></span>체스 첫걸음</div>
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="bname">체스 첫걸음</span><span id="secName">오늘</span></div>
   </div>
-  <nav>
-    <button data-tab="road" class="on"><span class="ic" aria-hidden="true"></span>오늘</button>
-    <button data-tab="lesson"><span class="ic" aria-hidden="true"></span>레슨</button>
-    <button data-tab="puzzle"><span class="ic" aria-hidden="true"></span>퍼즐</button>
-    <button data-tab="opening"><span class="ic" aria-hidden="true"></span>오프닝</button>
-    <button data-tab="play"><span class="ic" aria-hidden="true"></span>대국</button>
-  </nav>
-  <div class="topr"><button class="tt-btn tt-bare tt-round" id="snd" type="button" title="소리 끄기" aria-label="소리"><svg class="tt-icon" aria-hidden="true"><use href="/kids-hub/shared/icons.svg#i-sound"/></svg></button>
-  <button class="tt-btn tt-bare" id="who" type="button" title="내 기록" aria-label="내 기록"><span class="av" id="whoAv"></span><span id="whoName">나</span></button></div>
+  <button class="tt-btn tt-bare tt-round" id="moreBtn" type="button" aria-label="메뉴" aria-haspopup="dialog" aria-expanded="false" aria-controls="topMenu"><svg class="tt-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
 </header>
+<div class="modal" id="topMenu"><div class="sheet" role="dialog" aria-modal="true" aria-label="메뉴">
+  <nav aria-label="칸">
+    <button type="button" data-tab="road" class="on" aria-current="page"><span class="ic" aria-hidden="true"></span>오늘</button>
+    <button type="button" data-tab="lesson"><span class="ic" aria-hidden="true"></span>레슨</button>
+    <button type="button" data-tab="puzzle"><span class="ic" aria-hidden="true"></span>퍼즐</button>
+    <button type="button" data-tab="opening"><span class="ic" aria-hidden="true"></span>오프닝</button>
+    <button type="button" data-tab="play"><span class="ic" aria-hidden="true"></span>대국</button>
+  </nav>
+  <div class="mdiv" role="separator"></div>
+  <button class="mrow" id="snd" type="button" data-tap="소리 켜고 끄기"></button>
+  <button class="mrow" id="who" type="button"><span class="av" id="whoAv"></span>내 기록<span class="mnote" id="whoName"></span></button>
+</div></div>
 
 <main>
   <!-- 길잡이: 오늘 할 것 하나만 크게, 나머지는 접어 두기 -->
@@ -1645,7 +1649,7 @@ function sfx(kind,delayMs=0,check=false){
   else if(kind==='pick') knock(a,t,{f:2400,gain:.18,len:.03,low:400});
   if(check){ tone(a,t+.06,880,.25,{gain:.12}); tone(a,t+.16,1175,.3,{gain:.12}); }
 }
-function setMute(v){ MUTE=v; LS.set('chess.mute',v); const b=$('snd'); if(b){ b.innerHTML=IC(v?'mute':'sound'); b.title=v?'소리 켜기':'소리 끄기'; } }
+function setMute(v){ MUTE=v; LS.set('chess.mute',v); const b=$('snd'); if(b) b.innerHTML=IC(v?'mute':'sound')+(v?'소리 켜기':'소리 끄기')+`<span class="mnote">${v?'꺼짐':'켜짐'}</span>`; }
 
 // 이 수를 두면 잡혀서 손해인가? (잡은 점수 - 되잡혀 잃는 점수 < 0)
 function riskyMove(s,m){ const s2=make(s,m), cap=m.ep?1:(s.b[m.to]?VAL[s.b[m.to].toLowerCase()]:0), lose=see(s2,m.to); return lose>0&&cap-lose<0; }
@@ -1898,7 +1902,7 @@ const shake=el=>{sfx('bad');el.classList.remove('shake');void el.offsetWidth;el.
 
 // ---------- tabs ----------
 function showTab(t){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('nav button').forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); if(on) $('secName').textContent=b.textContent; });
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -3554,6 +3558,12 @@ $('pclose').onclick=()=>$('profModal').classList.remove('on');
 $('who').onclick=()=>{ renderMe(); openModal('meModal'); };
 renderWho();
 $('snd').onclick=()=>{ setMute(!MUTE); if(!MUTE){ ac(); sfx('move'); } }; setMute(MUTE);
+// ----- ⋯ 메뉴: 고르면·바깥을 누르면·Esc면 닫혀요. 열 땐 지금 칸에, 닫으면 ⋯로 초점 -----
+{ const m=$('topMenu'), b=$('moreBtn');
+  const close=()=>{ if(b.getAttribute('aria-expanded')!=='true') return; m.classList.remove('on'); b.setAttribute('aria-expanded','false'); if(!document.querySelector('.modal.on')) b.focus(); };
+  b.onclick=()=>{ m.style.paddingTop=(b.getBoundingClientRect().bottom+6)+'px'; m.classList.add('on'); b.setAttribute('aria-expanded','true'); (m.querySelector('nav button.on')||m.querySelector('button')).focus(); };
+  m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('button')) close(); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape') close(); }); }
 if(PROFILES.length>1&&!sessionStorage.getItem('chess.picked')){ renderProfiles(); showForm(false); $('profModal').classList.add('on'); }
 
 
