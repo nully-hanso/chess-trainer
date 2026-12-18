@@ -25,7 +25,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=60'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=69'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -2424,6 +2424,12 @@ function altGood(s,m,solU){
   const ev=mv=>{ BS={nodes:0,deadline:Date.now()+1500,stop:false}; return -negamax(make(s,mv),3,-Infinity,Infinity,1,true); };
   try{ const a=ev(m), b=ev(sol); return a>=150&&a>=Math.min(b-60,b*.8); }catch(e){ if(e!=='T') throw e; return false; }
 }
+// 상대의 가장 좋은 응수(얕게 읽기, 0.6초 안)
+function bestReply(s){
+  const ms=legal(s); let best=ms[0], bv=-Infinity; BS={nodes:0,deadline:Date.now()+600,stop:false};
+  try{ for(const r of ms){ const v=-negamax(make(s,r),2,-Infinity,Infinity,1,true); if(v>bv){ bv=v; best=r; } } }catch(e){ if(e!=='T') throw e; }
+  return best;
+}
 const stName=st=>st.basic?'입문':st.label+'단계';
 function puzzleMove(m){
   const z=pz(),u=uci(m),s2=make(P.s,m);
@@ -2442,14 +2448,17 @@ function puzzleMove(m){
   P.hint=null; P.hintLv=0;
   if(!ok){
     P.wrongs++;
-    let why='그 수보다 더 좋은 수가 있어요.';
+    let why='그 수보다 더 좋은 수가 있어요.', rep=null;
     if(isStalemate(s2)) why='앗, 스테일메이트! 상대가 둘 곳이 없으면 무승부예요.';
-    else if(inCheck(s2,s2.turn)) why='체크는 맞지만 상대가 피할 방법이 있어요.';
+    else if(inCheck(s2,s2.turn)){ rep=bestReply(s2); const t=s2.b[rep.from].toLowerCase(), to=sqName(rep.to)+' 칸으로';
+      why='체크는 맞지만 '+(t==='k'?`킹이 ${to} 피할 수 있어요.`:rep.to===m.to?`${josa(PNAME[t],'이','가')} 체크한 기물을 잡을 수 있어요.`:`${josa(PNAME[t],'이','가')} ${to} 와서 막을 수 있어요.`); }
     else if(z.type==='mate') why='메이트로 이어지지 않아요. 상대에게 피할 길이 남아요.';
     else why=wrongMoveText(P.s,m);
     if(z.lp&&!P.failed){ P.failed=true; record(false); why+=P.src==='inf'&&P.delta!=null?` (점수 ${P.delta} · 다음 문제는 더 쉬워져요 · 이 문제는 10분 뒤 다시)`:' (이 문제는 나중에 복습으로 다시 나와요)'; }
     P.s=s2; P.last=m; P.msg=''+why+' 다시 해보세요.'; P.tone='bad'; P.busy=true; P.render(); shake($('pBoard'));
-    P.timer=setTimeout(()=>{ P.ghost={from:m.from,to:m.to,p:P.stage.s.b[m.from]}; P.s=P.stage.s; P.last=P.stage.last; P.busy=false; P.render(); },1100);
+    const back=()=>{ P.ghost={from:m.from,to:m.to,p:P.stage.s.b[m.from]}; P.s=P.stage.s; P.last=P.stage.last; P.busy=false; P.render(); };
+    // 체크로 틀렸으면 상대가 어떻게 받는지(피하기·막기·잡기) 판에서 한 번 보여 주고 되돌려요
+    P.timer=setTimeout(rep?()=>{ P.s=make(s2,rep); P.last=rep; P.render(); P.timer=setTimeout(back,1800); }:back,1100);
     return;
   }
   const mv=san(P.s,m); P.s=s2; P.last=m; P.played.push(m);
