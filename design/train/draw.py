@@ -57,36 +57,39 @@ def finish(base,A,WT):
     gm=Image.fromarray(np.broadcast_to((np.clip((g-x0)/(x1-x0),0,1)*150).astype('uint8'),(H*K,W*K)).copy())
     line(zt([(850,616),wl]),(66,50,48),1)
     # 6) 흙길 + 선로
-    def track(c,L):
+    def track(c,L,part): # 갈림길에서 겹치지 않게 침목(0)을 다 깐 뒤 레일(1)을 놓음
         nonlocal d
         s=np.arange(0,L[-1],1.5); P0=at(s,c,L); g2=np.gradient(P0/[1,S],axis=0); g2/=np.hypot(*g2.T)[:,None]; N=np.stack([-g2[:,1],g2[:,0]],1); sc=scale(P0[:,1])[:,None]
         off=lambda h:P0+N*h*sc*[1,S]
         br=(P0[:,0]>207)&(P0[:,0]<349)&(P0[:,1]>540)
-        bed=Image.new('L',im.size); bd=ImageDraw.Draw(bed); a,b=off(-37),off(37)
-        for i in range(len(s)-1):
-            if not br[i]: bd.polygon(k([a[i],a[i+1],b[i+1],b[i]]),fill=255)
-        bed=bed.filter(ImageFilter.GaussianBlur(2.2*K))
-        im.paste(Image.new('RGB',im.size,(229,199,146)),(0,0),bed); d=ImageDraw.Draw(im)
-        # 다리 상판
-        i=np.where(br)[0]; top=off(-31)[i]; bot=off(36)[i]
-        if len(i):
-            poly([tuple(x) for x in top]+[tuple(x) for x in bot[::-1]],(186,136,92),None)
-            for j in range(0,len(i),5): line([tuple(top[j]),tuple(bot[j])],(150,104,68),.6)
-            line([tuple(x) for x in top],LN,3.4); line([tuple(x) for x in top],(196,146,98),1.6)
-        for t in np.arange(4,L[-1],29):
-            j=int(t/1.5); q=P0[j]; T=g2[j]; n=N[j]; z=sc[j,0]
-            cor=[tuple(q+(T*u*5+n*v*31)*z*[1,S]) for u,v in ((-1,-1),(1,-1),(1,1),(-1,1))]
-            dn=[(x,y+2.4*z) for x,y in cor]; 
-            for e in range(4): poly([cor[e],cor[(e+1)%4],dn[(e+1)%4],dn[e]],(124,84,60),LN,1)
-            poly(cor,(172,126,92),LN,1)
-        for h in (-G/2,G/2):
-            r=off(h); rr=[tuple(x) for x in r]; z=1
-            for j in range(0,len(rr)-6,6):
-                seg=rr[j:j+8]; z=sc[j,0]; line([(x,y+.6) for x,y in seg],(74,68,76),5.2*z)
-            for j in range(0,len(rr)-6,6): line(rr[j:j+8],(142,140,150),3.2*sc[j,0])
-            for j in range(0,len(rr)-6,6): line([(x,y-.7) for x,y in rr[j:j+8]],(196,196,204),1.1*sc[j,0])
-    sp=np.array(smooth([(402,254),(366,266),(320,281),(275,296),(235,307),(205,318),(170,339)],20)); dd=np.diff(sp,axis=0)
-    track(sp,np.r_[0,np.cumsum(np.hypot(dd[:,0],dd[:,1]/S)/scale(sp[1:,1]))]); track(*arc())
+        if part==0:
+         bed=Image.new('L',im.size); bd=ImageDraw.Draw(bed); a,b=off(-37),off(37)
+         for i in range(len(s)-1):
+             if not br[i]: bd.polygon(k([a[i],a[i+1],b[i+1],b[i]]),fill=255)
+         bed=bed.filter(ImageFilter.GaussianBlur(2.2*K))
+         im.paste(Image.new('RGB',im.size,(229,199,146)),(0,0),bed); d=ImageDraw.Draw(im)
+         # 다리 상판
+         i=np.where(br)[0]; top=off(-31)[i]; bot=off(36)[i]
+         if len(i):
+             poly([tuple(x) for x in top]+[tuple(x) for x in bot[::-1]],(186,136,92),None)
+             for j in range(0,len(i),5): line([tuple(top[j]),tuple(bot[j])],(150,104,68),.6)
+             line([tuple(x) for x in top],LN,3.4); line([tuple(x) for x in top],(196,146,98),1.6)
+         for t in np.arange(4,L[-1],29):
+             j=int(t/1.5); q=P0[j]; T=g2[j]; n=N[j]; z=sc[j,0]
+             cor=[tuple(q+(T*u*5+n*v*31)*z*[1,S]) for u,v in ((-1,-1),(1,-1),(1,1),(-1,1))]
+             dn=[(x,y+2.4*z) for x,y in cor]; 
+             for e in range(4): poly([cor[e],cor[(e+1)%4],dn[(e+1)%4],dn[e]],(124,84,60),LN,1)
+             poly(cor,(172,126,92),LN,1)
+        else:
+         for h in (-G/2,G/2):
+             r=off(h); rr=[tuple(x) for x in r]; z=1
+             for j in range(0,len(rr)-6,6):
+                 seg=rr[j:j+8]; z=sc[j,0]; line([(x,y+.6) for x,y in seg],(74,68,76),5.2*z)
+             for j in range(0,len(rr)-6,6): line(rr[j:j+8],(142,140,150),3.2*sc[j,0])
+             for j in range(0,len(rr)-6,6): line([(x,y-.7) for x,y in rr[j:j+8]],(196,196,204),1.1*sc[j,0])
+    sp=np.array(smooth([(402,254),(366,266),(320,281),(275,296),(240,308),(212,319),(187,331),(163,343.5),(144.7,354.9)],20)); dd=np.diff(sp,axis=0)
+    side=(sp,np.r_[0,np.cumsum(np.hypot(dd[:,0],dd[:,1]/S)/scale(sp[1:,1]))])
+    for part in (0,1): track(*side,part); track(*arc(),part)
     # 굴 속은 어둡게, 앞에 있는 것(굴 돌·언덕·다리 난간)은 원래 그림으로 덮음
     im.paste(sd,(0,0),ImageChops.multiply(gm,m(zt([(850,616),(850,370),(865,300),(900,220),(960,165),(1030,130),(1100,128),(1180,168),(1240,220),(1290,300),(1330,400),(1330,840)]),.3)))
     d=ImageDraw.Draw(im)
