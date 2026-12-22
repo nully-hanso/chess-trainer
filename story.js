@@ -224,7 +224,7 @@ function open(id,opts={}){
 }
 function close(){
   if(S.tl) S.tl.kill(); stopAudio();
-  el.hidden=true; document.body.classList.remove('st-open'); const f=S.onClose; S.onClose=null; refreshHooks(); if(f) f();
+  el.hidden=true; document.body.classList.remove('st-open'); const f=S.onClose; S.onClose=null; refreshHooks(); if(f) f(); else startTour(); // 첫 이야기가 끝나면 오늘 화면 사용법
 }
 $s('stClose').onclick=close;
 $s('stReplay').onclick=()=>scene(S.i);
@@ -237,11 +237,10 @@ const seen=id=>!!store.get('stories',{})[id];
 window.Story={open,seen,STORIES,clean};
 
 // ---------------- 앱 곳곳에 연결 ----------------
-// 1) 길잡이: 맨 위에 "체스 이야기" 카드
-const roadCard=document.createElement('button'); roadCard.className='btn'; roadCard.id='stRoad';
-roadCard.innerHTML=IC('film')+'체스 이야기 보기';
+// 1) 길잡이: 머리줄(좁으면 메뉴 안)의 "체스 이야기"
+const roadCard=document.getElementById('stRoad');
+roadCard.innerHTML=IC('film')+'체스 이야기';
 roadCard.onclick=()=>open('intro');
-document.getElementById('roadActs').appendChild(roadCard);
 
 // 2) 레슨: 기물 이동·체크메이트 레슨은 처음 열 때 이야기를 먼저 보여 주고, 언제든 다시 볼 수 있게
 const LESSON_STORY={rook:'rook',bishop:'bishop',queen:'queen',knight:'knight',king:'king',pawn:'pawn',mates:'mates'};
@@ -280,5 +279,5 @@ const _render=P.render; P.render=()=>{ _render(); refreshHooks(); };
 refreshHooks();
 
 // 4) 처음 온 아이: 프로필 고르기 창이 없으면 바로 인트로 이야기
-setTimeout(()=>{ if(!seen('intro')&&!document.getElementById('profModal').classList.contains('on')&&document.getElementById('v-road').classList.contains('on')) open('intro'); },600);
+setTimeout(()=>{ if(!seen('intro')&&!document.getElementById('profModal').classList.contains('on')&&document.getElementById('v-road').classList.contains('on')) open('intro'); else startTour(); },600);
 })();
