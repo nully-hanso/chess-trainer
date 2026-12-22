@@ -841,11 +841,11 @@
     #v-road .coach p{order:0;background:none;box-shadow:none;padding:0}
     #v-road .coach p::before{content:none}
   }
-  /* 그림 조각: 잠긴 것은 흐린 흑백 + 자물쇠(또렷한 흑백 + 별은 '별 3개에 도전'), 지금 풀 것 하나만 오로라 */
+  /* 그림 조각: 잠긴 것은 흐린 흑백 + 자물쇠(또렷한 흑백 + 별은 '별 3개에 도전'), 지금 풀 것 하나만 오로라(반투명이라 아래 그림이 비침, 가운데 흰 빛은 글자가 읽히게) */
   .pic .tile.lock{background:rgba(255,246,227,.4);-webkit-backdrop-filter:grayscale(1) blur(4px);backdrop-filter:grayscale(1) blur(4px);color:var(--tt-ink)}.pic .tile.lock .ic{width:32px;height:32px;padding:14px;box-sizing:content-box;border-radius:50%;background:var(--card)}
-  .pic .tile:not(.on,.gray,.lock){position:relative;isolation:isolate;overflow:hidden;background:#FFF1C4;color:var(--tt-ink);font-size:var(--tt-t4)}
-  .pic .tile:not(.on,.gray,.lock)::before{content:"";position:absolute;z-index:-1;inset:-60%;background:radial-gradient(circle at 34% 36%,#8FF0C8 0,transparent 30%),radial-gradient(circle at 66% 34%,#FFA9CB 0,transparent 30%),radial-gradient(circle at 64% 66%,#8FD0FF 0,transparent 32%),radial-gradient(circle at 36% 66%,#C9ADFF 0,transparent 30%);animation:aurora 14s linear infinite}
-  .pic .tile:not(.on,.gray,.lock)::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#fff 12%,transparent 60%);box-shadow:inset 0 0 28px 6px #fff;animation:glow 2.8s ease-in-out infinite alternate}
+  .pic .tile:not(.on,.gray,.lock){position:relative;isolation:isolate;overflow:hidden;background:rgba(255,246,227,.22);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--tt-ink);font-size:var(--tt-t4);text-shadow:0 0 6px #fff,0 0 12px #fff}
+  .pic .tile:not(.on,.gray,.lock)::before{content:"";position:absolute;z-index:-1;inset:-60%;background:radial-gradient(circle at 34% 36%,#8FF0C8 0,transparent 30%),radial-gradient(circle at 66% 34%,#FFA9CB 0,transparent 30%),radial-gradient(circle at 64% 66%,#8FD0FF 0,transparent 32%),radial-gradient(circle at 36% 66%,#C9ADFF 0,transparent 30%);opacity:.68;animation:aurora 14s linear infinite}
+  .pic .tile:not(.on,.gray,.lock)::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 10%,transparent 48%);box-shadow:inset 0 0 28px 6px #fff;animation:glow 2.8s ease-in-out infinite alternate}
   @keyframes aurora{to{transform:rotate(1turn)}}
   @keyframes glow{from{opacity:.6}to{opacity:1}}
   /* 풀기: 다음이 나오기 전에는 힌트 하나만 꿀색 */
