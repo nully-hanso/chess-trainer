@@ -2629,8 +2629,20 @@ const TOURS={
     {el:'#pBoard',say:'옮길 말을 누르고, 갈 칸을 눌러요. 두기 전에 체크, 잡기, 위협 순서로 찾아봐요.'},
     {el:'#pHint',say:'막히면 힌트를 눌러요. 힌트를 쓴 문제는 나중에 한 번 더 나와요.'},
     {el:'#pDots',say:'번호를 누르면 다른 문제로 가요. 열 문제를 모두 한 번에 맞히면 별이 세 개예요.'},
-    {el:'header.top',say:'수를 두기 시작하면 이 줄이 숨어요. 왼쪽 위 손잡이를 누르면 다시 나와요.'}]};
-function tourKey(){ return $('v-road').classList.contains('on')?'road':$('v-play').classList.contains('on')&&!G.rev?'play':$('v-puzzle').classList.contains('on')&&P.view==='play'?'puzzle':null; }
+    {el:'header.top',say:'수를 두기 시작하면 이 줄이 숨어요. 왼쪽 위 손잡이를 누르면 다시 나와요.'}],
+  lesson:[
+    {el:'#lText',say:'할 일은 여기에 나와요. 먼저 읽고 판을 봐요.'},
+    {el:'#lBoard',say:'말을 누르면 갈 수 있는 칸에 점이 보여요. 점을 누르면 말이 움직여요.'},
+    {el:'#lHint',say:'막히면 힌트를 눌러요. 처음 90초는 스스로 생각해 봐요.'},
+    {el:'#lDots',say:'번호를 누르면 다른 단계로 가요. 마지막 단계까지 하면 레슨이 끝나요.'}],
+  opening:[ // 보기에서는 힌트가, 직접 두기에서는 다음이 화면에 없어서 건너뛰어요
+    {el:'#oNextBtn',say:'다음을 누르면 한 수씩 나와요. 이전을 누르면 한 수 뒤로 가요.'},
+    {el:'#oMsg',say:'왜 그렇게 두는지 여기에 나와요.'},
+    {el:'#oModes',say:'다 보면 직접 두기를 눌러요. 상대 수는 저절로 나오니까 내 수만 두면 돼요.'},
+    {el:'#oHint',say:'다음 수가 생각나지 않으면 힌트를 눌러요. 처음 90초는 스스로 생각해 봐요.'}]};
+function tourKey(){ return $('v-road').classList.contains('on')?'road':$('v-play').classList.contains('on')&&!G.rev?'play':$('v-puzzle').classList.contains('on')&&P.view==='play'?'puzzle'
+  :$('v-lesson').classList.contains('on')&&$('lPlay').style.display!=='none'&&!['coord','quiz'].includes(lstep().k)?'lesson' // 좌표 찾기·상황 맞히기는 말을 움직이지 않아요
+  :$('v-opening').classList.contains('on')&&$('oPlay').style.display!=='none'?'opening':null; }
 function startTour(again){ const k=tourKey(); if(k&&!document.body.classList.contains('st-open')&&!document.querySelector('.modal.on')) window.TT?.tour?.('chess-'+k,TOURS[k],again); }
 $('howBtn').onclick=()=>{ $('topMenu').classList.remove('on'); startTour(true); };
 $('pOver').addEventListener('click',e=>{
@@ -2690,7 +2702,7 @@ function openOp(op){ scrollTo(0,0);
   $('oPick').style.display='none'; $('oPlay').style.display='';
   $('oTitle').textContent=op.name; $('oDesc').textContent=op.desc+` (당신은 ${op.side==='w'?'백':'흑'})`;
   O.flip=op.side==='b'; O.side=op.side;
-  setMode('learn');
+  setMode('learn'); setTimeout(startTour,400);
 }
 function stateAt(k){ let s=O.start,last=null; for(let i=0;i<k;i++){ last=findMove(s,O.ucis[i]); s=make(s,last); } return {s,last}; }
 function setMode(m){
@@ -2771,10 +2783,10 @@ function renderLessonList(){
   $('lList').querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>openLesson(LESSONS.find(x=>x.id===b.dataset.les)));
   bindUnits($('lUnits'),$('lList'),g=>{ LSEL=g===curKey?null:g; renderLessonList(); });
 }
-function openLesson(les){ scrollTo(0,0); L.les=les; $('lPick').style.display='none'; $('lPlay').style.display=''; $('lTitle').textContent=lesTitle(les); $('lIntro').textContent=les.intro; loadStep(0); }
+function openLesson(les){ scrollTo(0,0); L.les=les; $('lPick').style.display='none'; $('lPlay').style.display=''; $('lTitle').textContent=lesTitle(les); $('lIntro').textContent=les.intro; loadStep(0); setTimeout(startTour,400); }
 const lstep=()=>L.les.steps[L.si];
 function loadStep(i){
-  const st=L.les.steps[i]; L.si=i; clearTimeout(L.timer); if(L.cg) clearInterval(L.cg.iv);
+  const st=L.les.steps[i]; L.si=i; updateBack(); clearTimeout(L.timer); if(L.cg) clearInterval(L.cg.iv);
   Object.assign(L,{s:parseFEN(st.fen),sel:-1,last:null,hint:null,busy:false,done:false,stars:null,noCheck:false,mode:'',moves:0,tone:'',answered:false,
     cg:null,onSquare:null,flash:null,noCoords:false,textHTML:'',ghost:null,fails:0,_bad:null,t0:Date.now()});
   L.side=L.s.turn; L.flip=L.side==='b'; $('lQuiz').innerHTML=''; $('lQuiz').classList.remove('four');
