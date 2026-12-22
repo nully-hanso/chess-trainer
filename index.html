@@ -25,7 +25,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=69'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=71'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -2012,7 +2012,7 @@ function stageStars(st){ const d=pzDone(), v=st.items.map(x=>d[x.lp.id]||0); if(
 const allStars=()=>stages('mx').map(stageStars);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // 장마다 그림 한 장(6조각). 그림을 완성하면 같은 느낌의 체스판이 열려요
-const PIC_VID={kingdom:1}; // 그림을 다 맞추면 반복 재생하는 영상이 있는 장(img/ui/pic-<이름>.mp4)
+const PIC_VID={kingdom:1,brick:1,train:1,chef:1,yi:1}; // 그림을 다 맞추면 반복 재생하는 영상이 있는 장(img/ui/pic-<이름>.mp4)
 const CH_PIC=[['kingdom','체스 왕국'],['brick','블록 마을'],['train','기차 나라'],['chef','요리 축제'],['yi','이순신 장군의 바다']];
 // 테마(체스판 + 길잡이 친구): [키, 이름, 여는 조건] 조건은 {ch:장 번호} 또는 {st:별 수}. 판 색은 BOARD_THEMES, 길잡이 그림은 pieces/<키>/wk.webp 처럼
 const PIECE_SETS=[['classic','기본',{}],['animal','동물',{ch:0}],['candy','사탕',{st:20}],['brick','블록',{ch:1}],['train','기차',{ch:2}],['space','우주',{st:45}],['chef','요리사',{ch:3}],['yi','이순신',{ch:4}]];
@@ -3655,6 +3655,6 @@ applyPieceSet(); checkBadges(); renderPath(); renderOpList(); renderLessonList()
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script src="vendor/gsap.min.js"></script>
-<script src="story.js?v=15"></script>
+<script src="story.js?v=16"></script>
 </body>
 </html>
