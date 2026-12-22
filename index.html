@@ -25,7 +25,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=71'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=72'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -3278,7 +3278,7 @@ function gClockPaint(){
 let gTickAt=Date.now();
 setInterval(()=>{ const now=Date.now(), dt=now-gTickAt; gTickAt=now; const k=G.g&&G.g.clock;
   if(!k||G.done||G.rev) return;
-  if(document.hidden||dt>2000||document.querySelector('.tt-veil')||!$('v-play').classList.contains('on')){ k.at+=dt; return; } // 대국 화면을 떠나 있거나 앱이 멈춰 있던 동안(iPad 백그라운드·잠금: 2초 넘는 틈)은 시계도 멈춰요
+  if(document.hidden||dt>2000||document.querySelector('.tt-veil,.tt-tour')||!$('v-play').classList.contains('on')){ k.at+=dt; return; } // 대국 화면을 떠나 있거나 잠깐 멈춤·사용법이 떠 있거나 앱이 멈춰 있던 동안(iPad 백그라운드·잠금: 2초 넘는 틈)은 시계도 멈춰요
   gClockPaint();
   if(gLeft(G.s.turn)<=0){ const c=G.s.turn; k[c]=0; gFinish(other(c),`${gPlayer(c).name}의 시간이 다 돼서`); }
 },200);
