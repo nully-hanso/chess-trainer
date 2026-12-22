@@ -25,7 +25,7 @@
     if(document.querySelector('.cs-splash-layer')) return;
     var off=function(){ root.classList.remove('cs-splash'); };
     root.classList.add('cs-splash');
-    var s=document.createElement('script'); s.src='splash.js?v=72'; s.onerror=off; document.head.appendChild(s);
+    var s=document.createElement('script'); s.src='splash.js?v=73'; s.onerror=off; document.head.appendChild(s);
     setTimeout(function(){ if(!document.querySelector('.cs-splash-layer')) off(); },3500); // 안전망: 가림막이 남지 않게
   }
   var reload=false;
@@ -465,7 +465,8 @@
   .pic .tile{padding:var(--tt-lift) 0 0}
   .pic .tile.on{opacity:0}
   .pic.vid{aspect-ratio:16/9} /* Flow 영상이 16:9라서 그림판도 맞춰요 */
-  .pic>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.pic.vid .tile{position:relative}
+  .pic.scene{aspect-ratio:3/2} /* 움직이는 조각은 멈춘 그림과 같은 3:2 */
+  .pic>video,.pic>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.pic.vid .tile{position:relative}
   .pic.vid .tile.gray{background:none;-webkit-backdrop-filter:grayscale(1) contrast(.9);backdrop-filter:grayscale(1) contrast(.9)} /* 흑백 조각도 영상 위에서 흑백으로 움직여요 */
   .pic .tile.lock{color:#B79B73;cursor:default}.pic .tile.lock .ic{width:22px;height:22px}
   .pic .tile.nope{animation:nope .35s}
@@ -2012,7 +2013,7 @@ function stageStars(st){ const d=pzDone(), v=st.items.map(x=>d[x.lp.id]||0); if(
 const allStars=()=>stages('mx').map(stageStars);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // 장마다 그림 한 장(6조각). 그림을 완성하면 같은 느낌의 체스판이 열려요
-const PIC_VID={kingdom:1,brick:1,train:1,chef:1,yi:1}; // 그림을 다 맞추면 반복 재생하는 영상이 있는 장(img/ui/pic-<이름>.mp4)
+const PIC_VID={kingdom:1,brick:1,train:'scene',chef:1,yi:1}; // 그림을 다 맞추면 반복 재생하는 영상이 있는 장(img/ui/pic-<이름>.mp4). 'scene'은 영상 대신 train.js가 그림 조각을 움직여요
 const CH_PIC=[['kingdom','체스 왕국'],['brick','블록 마을'],['train','기차 나라'],['chef','요리 축제'],['yi','이순신 장군의 바다']];
 // 테마(체스판 + 길잡이 친구): [키, 이름, 여는 조건] 조건은 {ch:장 번호} 또는 {st:별 수}. 판 색은 BOARD_THEMES, 길잡이 그림은 pieces/<키>/wk.webp 처럼
 const PIECE_SETS=[['classic','기본',{}],['animal','동물',{ch:0}],['candy','사탕',{st:20}],['brick','블록',{ch:1}],['train','기차',{ch:2}],['space','우주',{st:45}],['chef','요리사',{ch:3}],['yi','이순신',{ch:4}]];
@@ -2100,12 +2101,13 @@ function renderPath(){
   const curU=mst?mst.band:CH_PIC.length-1, u=PATH_VIEW!=null?PATH_VIEW:curU, [pk]=CH_PIC[u], T=S.slice(u*MX_PER,(u+1)*MX_PER), n=T.filter(x=>x).length;
   const chSet=v=>PIECE_SETS.find(x=>x[2].ch===v);
   $('rewards').innerHTML=`<div class="rw">`+
-    (()=>{ const vid=n===T.length&&PIC_VID[pk]&&!RM(); return `<div class="pic${vid?' vid':''}" style="--img:url(img/ui/pic-${pk}.webp)">`+(vid?`<video src="img/ui/pic-${pk}.mp4" poster="img/ui/pic-${pk}.webp" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`:''); })()+`${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i];
+    (()=>{ const vid=n===T.length&&!RM()&&PIC_VID[pk]; return `<div class="pic${vid?' vid':''}${vid==='scene'?' scene':''}" style="--img:url(img/ui/pic-${pk}.webp)">`+(vid==='scene'?'<canvas aria-hidden="true"></canvas>':vid?`<video src="img/ui/pic-${pk}.mp4" poster="img/ui/pic-${pk}.webp" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`:''); })()+`${T.map((x,i)=>{ const st=stages('mx')[u*MX_PER+i];
       return x===3?`<button class="tile on" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 별 3개, 다시 풀기"></button>`
         :x?`<button class="tile gray" data-st="${u*MX_PER+i}" style="--bp:${i%3*50}% ${Math.floor(i/3)*100}%" aria-label="퍼즐 ${st.label}단계 별 ${x}개, 별 3개에 도전"><span class="tst">${starTxt(x)}</span></button>`
         :(u*MX_PER+i)>0&&!S[u*MX_PER+i-1]?`<button class="tile lock" data-lock="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 잠김, 앞 단계를 먼저 끝내요">${IC('lock')}</button>`
         :`<button class="tile" data-st="${u*MX_PER+i}" aria-label="퍼즐 ${st.label}단계 풀기">${st.label}</button>`; }).join('')}</div>`+
     `<div class="chs">${CH_PIC.map((c,v)=>{ const full=chDone(S,v); return `<button class="ch${full?' full':''}${v===u?' on':''}" data-ch="${v}" aria-label="${v+1}장 그림"><span style="--img:url(${setImg(chSet(v)[0],'wk')})"></span>${v+1}장</button>`; }).join('')}</div></div>`;
+  const sc=$('rewards').querySelector('.pic>canvas'); if(sc) window.trainScene?.(sc);
   $('rewards').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ PATH_VIEW=+b.dataset.ch===curU?null:+b.dataset.ch; renderPath(); });
   $('rewards').querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{ const g=+b.dataset.lock, pv=stages('mx')[g-1]; toast(`앞 조각(${pv.label}단계)을 먼저 끝내면 열려요`); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); });
   $('rewards').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.st; PSEL='mx'+Math.floor(i/MX_PER); fromPath=true; showTab('puzzle'); openStageOf('mx',i); updateBack(); });
@@ -3655,6 +3657,7 @@ applyPieceSet(); checkBadges(); renderPath(); renderOpList(); renderLessonList()
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script src="vendor/gsap.min.js"></script>
+<script src="train.js?v=73"></script>
 <script src="story.js?v=16"></script>
 </body>
 </html>
