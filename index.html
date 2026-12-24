@@ -754,7 +754,7 @@
   #pPlay .bhead{gap:12px;min-height:var(--tt-tap)}
   #pPlay .bhead .ttl{text-align:right;font-size:var(--tt-t2)}
   #pPlay .bhead .ttl .peek{margin-left:auto}
-  #pPlay .msg{background-color:transparent;border:0;padding:0 0 0 92px;min-height:96px;background-position:0 50%;background-size:auto 80px;display:flex;align-items:center;font-size:var(--tt-t2);font-weight:600;line-height:1.45}
+  #pPlay .msg{white-space:pre-line;background-color:transparent;border:0;padding:0 0 0 92px;min-height:96px;background-position:0 50%;background-size:auto 80px;display:flex;align-items:center;font-size:var(--tt-t2);font-weight:600;line-height:1.45}
   #pPlay .msg.ok{color:#1F4F12}#pPlay .msg.bad{color:#7A300A}
   #pPlay .matbox{background:none;box-shadow:none;border:0;padding-left:0;padding-right:0}
   #pPlay .actions .btn,#pPlay .peek,#pPlay .tools .btn{border-radius:var(--tt-r-cell);background:rgba(255,255,255,.7);box-shadow:none;min-height:var(--tt-tap)}
@@ -2433,7 +2433,7 @@ P.render=()=>{
   $('pReplay').hidden=!P.done||!P.fin; $('pReset').hidden=!!P.done&&!!P.fin; $('pHint').hidden=!!P.done&&!!P.fin;
   $('pTurn').textContent=P.side==='w'?'백 차례':'흑 차례'; $('pTurn').className='turn '+P.side;
   $('pMsg').textContent=P.msg; $('pMsg').className='msg '+(P.tone||'');
-  $('pMat').innerHTML=P.done&&P.mat?matBoxHTML(P.mat.r,P.mat.mate)+(P.marks?`<p class="mklegend">${P.mat.mate?'<b class="r">빨간 화살표</b> 킹을 공격하는 기물 · <b class="r">✕</b> 킹이 도망갈 수 없는 칸':'<b class="g">초록 화살표</b> 내가 둔 수 · <b class="y">노란 동그라미</b> 얻은 기물'}</p>`:''):'';
+  $('pMat').innerHTML=P.done&&P.mat?matBoxHTML(P.mat.r,P.mat.mate)+(P.marks?`<p class="mklegend">${P.mat.mate?'<b class="r">빨간 화살표</b> 킹을 공격하는 기물':'<b class="g">초록 화살표</b> 내가 둔 수 · <b class="y">노란 동그라미</b> 얻은 기물'}</p>`:''):'';
   P.showTurn=!P.done&&!P.over;
   const ov=$('pOver');
   if(P.over&&P.view==='play'){ ov.hidden=false;
@@ -2447,6 +2447,8 @@ P.render=()=>{
   } else ov.hidden=true;
   updateBack();
 };
+// 맞힌 뒤 곰 옆 글: [패턴 이름] / 수순 / [다른 답·기물 손익] / [틀렸으면 완료! + 다음 말]. 단계 진도·다음 복습은 끝 카드와 단계 제목에 있어요
+function solvedMsg(name,mat,failNote){ return [name,playedSan(),P.alt||mat.trim(),P.failed?'완료! '+failNote:''].filter(Boolean).join('\n'); }
 function playedSan(){ let t=P.s0; return P.played.map(m=>{ const x=san(t,m); t=make(t,m); return x; }).join(' '); }
 // 답이 여러 개인 퍼즐: 적힌 답이 아니어도 엔진으로 따져서 똑같이 좋은 수(적힌 답과 비슷한 이득 + 확실히 유리)면 정답으로 인정
 function altGood(s,m,solU){
@@ -2503,16 +2505,16 @@ function puzzleMove(m){
       if(P.src==='stage'){
         const st=stages(P.goal)[P.stg], n=stageProg(st,pzDone(),store.get('solved',{})), full=n>=st.items.length;
         P.overNote=(P.goal==='mx'?`이건 ${pzCatName(z.lp)}${hasJong(pzCatName(z.lp))?'이었':'였'}어요! · `:'')+`${stName(st)} ${n}/${st.items.length}`+(full?` · ${stName(st)} 완료!`:'');
-        P.msg=(P.failed?'완료! 다음엔 한 번에 풀어 봐요. ':'정답! ')+(isPt(P.goal)?`이게 바로 ${PT[ptKey(P.goal)][0]}! `:P.goal==='mx'?`이건 ${pzCatName(z.lp)}! `:'')+`수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+` · ${stName(st)} ${n}/${st.items.length}`+(full?` ${stName(st)} 완료!`:'');
+        P.msg=solvedMsg(isPt(P.goal)?PT[ptKey(P.goal)][0]:P.goal==='mx'?pzCatName(z.lp):'',mat,'다음엔 한 번에 풀어 봐요.');
         if(full&&!P.failed) celebrate(40);
         if(full){ pathMark('s:'+stageKey()+':'+P.stg); if(P.goal==='mx'){ const S=allStars(), u=st.band; P.overNote+=` · ${starTxt(S[P.stg])} · `+(chDone(S,u)?`${u+1}장 그림 완성! ${PIECE_SETS.find(x=>x[2].ch===u)[1]} 판이 열렸어요!`:'그림 조각 하나를 열었어요!'); } if(fromPath){ P.pathBack=true; P.overNote+=' · 오늘 화면에서 확인해요'; } }
       } else if(P.src==='rev'){
         const R=P.rev, nm=pzCatName(z.lp); R.res[R.i]=P.failed?2:1;
         const when=P.failed?'10분 뒤':fmtIv(P.nextIv)+' 후';
         P.overNote=`이건 ${nm}${hasJong(nm)?'이었':'였'}어요! · 다음 복습 ${when}`;
-        P.msg=(P.failed?'완료! ':'정답! ')+`${nm} · 수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+` · 다음 복습 ${when}`;
+        P.msg=solvedMsg(nm,mat,'10분 뒤에 다시 만나요.');
       } else
-      P.msg=(P.failed?'완료! ':'정답! ')+`수순: ${playedSan()}`+(P.alt?' '+P.alt:mat)+(P.failed?' — 10분 뒤에 다시 만나요.':` · ${P.secs}초 · 다음 복습: ${fmtIv(P.nextIv)} 후`+(!P.speedNote?'':P.secs<20?' (빨리 풀어서 간격을 더 늘렸어요)':P.secs>90?' (오래 걸려서 간격을 조금 줄였어요)':''));
+      P.msg=solvedMsg('',mat,'10분 뒤에 다시 만나요.');
     } else {
       P.msg='정답! '+mv+' — '+(P.alt?P.alt+' ':'')+z.explain; P.overNote='';
       const sv=store.get('solved',{}); sv[z.title]=true; store.set('solved',sv);
