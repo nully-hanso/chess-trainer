@@ -2447,8 +2447,8 @@ P.render=()=>{
   } else ov.hidden=true;
   updateBack();
 };
-// 맞힌 뒤 곰 옆 글: [패턴 이름] / 수순 / [다른 답·기물 손익] / [틀렸으면 완료! + 다음 말]. 단계 진도·다음 복습은 끝 카드와 단계 제목에 있어요
-function solvedMsg(name,mat,failNote){ return [name,playedSan(),P.alt||mat.trim(),P.failed?'완료! '+failNote:''].filter(Boolean).join('\n'); }
+// 맞힌 뒤 곰 옆 글: [패턴 이름] / 수순 / [한 번에 맞혔을 때만 다른 답·기물 손익]. 완료 여부·단계 진도·다음 복습은 끝 카드와 단계 제목에 있어요
+function solvedMsg(name,mat){ return [name,playedSan(),P.failed?'':P.alt||mat.trim()].filter(Boolean).join('\n'); }
 function playedSan(){ let t=P.s0; return P.played.map(m=>{ const x=san(t,m); t=make(t,m); return x; }).join(' '); }
 // 답이 여러 개인 퍼즐: 적힌 답이 아니어도 엔진으로 따져서 똑같이 좋은 수(적힌 답과 비슷한 이득 + 확실히 유리)면 정답으로 인정
 function altGood(s,m,solU){
@@ -2505,16 +2505,16 @@ function puzzleMove(m){
       if(P.src==='stage'){
         const st=stages(P.goal)[P.stg], n=stageProg(st,pzDone(),store.get('solved',{})), full=n>=st.items.length;
         P.overNote=(P.goal==='mx'?`이건 ${pzCatName(z.lp)}${hasJong(pzCatName(z.lp))?'이었':'였'}어요! · `:'')+`${stName(st)} ${n}/${st.items.length}`+(full?` · ${stName(st)} 완료!`:'');
-        P.msg=solvedMsg(isPt(P.goal)?PT[ptKey(P.goal)][0]:P.goal==='mx'?pzCatName(z.lp):'',mat,'다음엔 한 번에 풀어 봐요.');
+        P.msg=solvedMsg(isPt(P.goal)?PT[ptKey(P.goal)][0]:P.goal==='mx'?pzCatName(z.lp):'',mat);
         if(full&&!P.failed) celebrate(40);
         if(full){ pathMark('s:'+stageKey()+':'+P.stg); if(P.goal==='mx'){ const S=allStars(), u=st.band; P.overNote+=` · ${starTxt(S[P.stg])} · `+(chDone(S,u)?`${u+1}장 그림 완성! ${PIECE_SETS.find(x=>x[2].ch===u)[1]} 판이 열렸어요!`:'그림 조각 하나를 열었어요!'); } if(fromPath){ P.pathBack=true; P.overNote+=' · 오늘 화면에서 확인해요'; } }
       } else if(P.src==='rev'){
         const R=P.rev, nm=pzCatName(z.lp); R.res[R.i]=P.failed?2:1;
         const when=P.failed?'10분 뒤':fmtIv(P.nextIv)+' 후';
         P.overNote=`이건 ${nm}${hasJong(nm)?'이었':'였'}어요! · 다음 복습 ${when}`;
-        P.msg=solvedMsg(nm,mat,'10분 뒤에 다시 만나요.');
+        P.msg=solvedMsg(nm,mat);
       } else
-      P.msg=solvedMsg('',mat,'10분 뒤에 다시 만나요.');
+      P.msg=solvedMsg('',mat);
     } else {
       P.msg='정답! '+mv+' — '+(P.alt?P.alt+' ':'')+z.explain; P.overNote='';
       const sv=store.get('solved',{}); sv[z.title]=true; store.set('solved',sv);
