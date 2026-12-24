@@ -2423,6 +2423,9 @@ P.render=()=>{
   $('pReplay').hidden=!P.done||!P.fin; $('pReset').hidden=!!P.done&&!!P.fin; $('pHint').hidden=!!P.done&&!!P.fin;
   $('pTurn').textContent=P.side==='w'?'백 차례':'흑 차례'; $('pTurn').className='turn '+P.side;
   $('pMsg').textContent=P.msg; $('pMsg').className='msg '+(P.tone||'');
+  { const m=$('pMsg'); m.style.fontSize=m.style.whiteSpace=''; if(P.done&&P.z&&P.z.lp&&m.clientWidth){ // 맞힌 뒤 두 줄(이름/수순)은 긴 수순이 셋째 줄로 넘칠 때만 글자를 줄여 맞춰요
+    m.style.whiteSpace='pre'; const pad=parseFloat(getComputedStyle(m).paddingLeft), k=(m.clientWidth-pad)/(m.scrollWidth-pad);
+    if(k<1) m.style.fontSize=parseFloat(getComputedStyle(m).fontSize)*k*0.98+'px'; } }
   $('pMat').innerHTML=P.done&&P.mat?matBoxHTML(P.mat.r,P.mat.mate):'';
   P.showTurn=!P.done&&!P.over;
   const ov=$('pOver');
